@@ -127,26 +127,88 @@ it("blocks rail supports and rejects a stranded purchase checkpoint", () => {
     ),
   ).toBeNull();
 });
-import {travel,tune,validBench,terrain} from '../src/game'
-import {bay,council,crates,engineer,ledger,regions} from '../src/world'
-it('migrates old saves, gates travel and completes the foundry exactly once',()=>{
- const old={version:1,p:at(0,-43),hp:74,money:100,stage:6,collected:[0,1,2],scrap:0,arc:true,ammo:4,equipped:true,base:at(-8,-20),ally:true,bond:1,leonHP:80,owned:true,time:70}
- const s=decode(JSON.stringify(old))!
- expect(s.version).toBe(2);expect(s.money).toBe(100);expect(regions[1][0]).toContain('Blackstone')
- expect(travel(fresh(),1)).toBe(false);expect(travel(s,2)).toBe(false);expect(travel(s,1)).toBe(true)
- expect(clear(s.p,.42,terrain(s))).toBe(true)
- expect(advance(s,8)).toBe(false);s.p=ledger;expect(advance(s,7)).toBe(true)
- s.p=engineer;expect(advance(s,8)).toBe(true);expect(advance(s,8)).toBe(false)
- expect(s.maya).toBe(true);s.p=council;expect(advance(s,9)).toBe(false);expect(advance(s,9,2)).toBe(true)
- expect(validBench(s,bay)).toBe(false)
- for(const c of crates){s.p=at(c.x,c.z+2);expect(advance(s,10)).toBe(true);expect(advance(s,10)).toBe(false)}
- expect(s.metal).toBe(4);s.p=bay
- expect(advance(s,10,-1,at(0,-20))).toBe(false)
- expect(advance(s,10,-1,at(0,-16))).toBe(true)
- expect(tune(s)).toBe(true);expect(tune(s)).toBe(false)
- s.p=relay;expect(advance(s,11,-1,undefined,0)).toBe(true)
- expect(advance(s,11,-1,undefined,0)).toBe(false)
- expect(s.money).toBe(180);expect(s.metal).toBe(0)
- for(const to of [0,1,0,1]){expect(travel(s,to)).toBe(true);expect(decode(JSON.stringify(s))).toEqual(s)}
- expect(decode(JSON.stringify({...s,metal:-1}))).toBeNull()
-})
+import { travel, tune, validBench, terrain } from "../src/game";
+import { bay, council, crates, engineer, ledger, regions } from "../src/world";
+it("migrates old saves, gates travel and completes the foundry exactly once", () => {
+  const old = {
+    version: 1,
+    p: at(0, -43),
+    hp: 74,
+    money: 100,
+    stage: 6,
+    collected: [0, 1, 2],
+    scrap: 0,
+    arc: true,
+    ammo: 4,
+    equipped: true,
+    base: at(-8, -20),
+    ally: true,
+    bond: 1,
+    leonHP: 80,
+    owned: true,
+    time: 70,
+  };
+  const s = decode(JSON.stringify(old))!;
+  expect(s.version).toBe(2);
+  expect(s.money).toBe(100);
+  expect(regions[1][0]).toContain("Blackstone");
+  expect(travel(fresh(), 1)).toBe(false);
+  expect(travel(s, 2)).toBe(false);
+  expect(travel(s, 1)).toBe(true);
+  expect(clear(s.p, 0.42, terrain(s))).toBe(true);
+  expect(advance(s, 8)).toBe(false);
+  s.p = ledger;
+  expect(advance(s, 7)).toBe(true);
+  s.p = engineer;
+  expect(advance(s, 8)).toBe(true);
+  expect(advance(s, 8)).toBe(false);
+  expect(s.maya).toBe(true);
+  s.p = council;
+  expect(advance(s, 9)).toBe(false);
+  expect(advance(s, 9, 2)).toBe(true);
+  expect(validBench(s, bay)).toBe(false);
+  for (const c of crates) {
+    s.p = at(c.x, c.z + 2);
+    expect(advance(s, 10)).toBe(true);
+    expect(advance(s, 10)).toBe(false);
+  }
+  expect(s.metal).toBe(4);
+  s.p = bay;
+  expect(advance(s, 10, -1, at(0, -20))).toBe(false);
+  expect(advance(s, 10, -1, at(0, -16))).toBe(true);
+  expect(tune(s)).toBe(true);
+  expect(tune(s)).toBe(false);
+  s.p = relay;
+  expect(advance(s, 11, -1, undefined, 0)).toBe(true);
+  expect(advance(s, 11, -1, undefined, 0)).toBe(false);
+  expect(s.money).toBe(180);
+  expect(s.metal).toBe(0);
+  for (const to of [0, 1, 0, 1]) {
+    expect(travel(s, to)).toBe(true);
+    expect(decode(JSON.stringify(s))).toEqual(s);
+  }
+  expect(decode(JSON.stringify({ ...s, metal: -1 }))).toBeNull();
+});
+it("orders both recruits to hold and regroups in the active terrain", () => {
+  const s = {
+    ...fresh(),
+    ally: true,
+    maya: true,
+    region: 1,
+    stage: 10,
+    p: at(0, 0),
+  };
+  const team = squad(s);
+  team.command(s, "Wait");
+  const old = team.maya.x;
+  s.p.x = 4;
+  team.tick(s, 0.1, 0);
+  expect(team.maya.x).toBe(old);
+  expect(team.leon.stay).toBe(true);
+  team.command(s, "Regroup");
+  for (const actor of [team.leon, team.maya]) {
+    expect(actor.stay).toBe(false);
+    expect(clear(actor, 0.42, terrain(s))).toBe(true);
+    expect(Math.abs(actor.x - s.p.x)).toBeLessThan(2);
+  }
+});

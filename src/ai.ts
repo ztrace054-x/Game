@@ -1,11 +1,21 @@
-import { at, engineer,type Terrain, move, distance, meet, sight, clear, type Point } from "./world";
-import { gear, encounter,terrain,type State } from "./game";
+import {
+  at,
+  engineer,
+  type Terrain,
+  move,
+  distance,
+  meet,
+  sight,
+  clear,
+  type Point,
+} from "./world";
+import { gear, encounter, terrain, type State } from "./game";
 import { sound } from "./audio";
-export function squad(state?:State) {
+export function squad(state?: State) {
   const leon = { ...meet, stay: false, stuck: 0, timer: 0, down: 0 };
   const guards = [-1, 0, 1].map((i) => ({
     ...at(i * 3, -43 + i * 2),
-    hp: state?.guardHP[i+1]??100,
+    hp: state?.guardHP[i + 1] ?? 100,
     timer: 1.6 + i * 0.3,
     mode: "idle",
     flash: 0,
@@ -34,40 +44,63 @@ export function squad(state?:State) {
         );
       })
       .sort((a, b) => distance(s.p, a) - distance(s.p, b))[0];
-    if (g) hit(g, gear.damage+(s.tuned?16:0));
+    if (g) hit(g, gear.damage + (s.tuned ? 16 : 0));
     return g;
   }
-const maya={...engineer,stay:false,stuck:0}
- function regroup(s:State){
- for(const [i,a] of [leon,maya].entries()){
- if(i?!s.maya:!s.ally)continue
- a.stay=false;a.stuck=0
- for(let j=0;j<16;j++){
- const angle=j*.4+i*Math.PI
- const p=at(s.p.x+1.7*Math.cos(angle),s.p.z+1.7*Math.sin(angle))
- if(clear(p,.43,terrain(s))&&sight(s.p,p,terrain(s))){Object.assign(a,p);break}
- }
- }
- }
- function command(s:State,order:'Follow'|'Wait'|'Regroup'){
- if(order==='Regroup')regroup(s)
- else leon.stay=maya.stay=order==='Wait'
- }
- function follow(a:typeof maya,side:number,s:State,dt:number,yaw:number){
- if(a.stay)return
- const d=distance(a,s.p),target=at(s.p.x+side*1.35*Math.cos(yaw)+Math.sin(yaw),s.p.z-side*1.35*Math.sin(yaw)+Math.cos(yaw))
- const before=distance(a,target)
- if(before>.3)walk(a,target,dt*(d>4?8:4),terrain(s))
- if(before>1&&distance(a,target)>before-dt*.4){
- a.stuck+=dt
- if(a.stuck>.25)walk(a,at(a.x+side*(s.p.z-a.z),a.z-side*(s.p.x-a.x)),dt*2,terrain(s))
- }else if(d<4)a.stuck=0
- if(d>18||a.stuck>2&&d>3)regroup(s)
- }
- if(state)regroup(state)
- function tick(s: State, dt: number, yaw: number) {
+  const maya = { ...engineer, stay: false, stuck: 0 };
+  function regroup(s: State) {
+    for (const [i, a] of [leon, maya].entries()) {
+      if (i ? !s.maya : !s.ally) continue;
+      a.stay = false;
+      a.stuck = 0;
+      for (let j = 0; j < 16; j++) {
+        const angle = j * 0.4 + i * Math.PI;
+        const p = at(
+          s.p.x + 1.7 * Math.cos(angle),
+          s.p.z + 1.7 * Math.sin(angle),
+        );
+        if (clear(p, 0.43, terrain(s)) && sight(s.p, p, terrain(s))) {
+          Object.assign(a, p);
+          break;
+        }
+      }
+    }
+  }
+  function command(s: State, order: "Follow" | "Wait" | "Regroup") {
+    if (order === "Regroup") regroup(s);
+    else leon.stay = maya.stay = order === "Wait";
+  }
+  function follow(
+    a: typeof maya,
+    side: number,
+    s: State,
+    dt: number,
+    yaw: number,
+  ) {
+    if (a.stay) return;
+    const d = distance(a, s.p),
+      target = at(
+        s.p.x + side * 1.35 * Math.cos(yaw) + Math.sin(yaw),
+        s.p.z - side * 1.35 * Math.sin(yaw) + Math.cos(yaw),
+      );
+    const before = distance(a, target);
+    if (before > 0.3) walk(a, target, dt * (d > 4 ? 8 : 4), terrain(s));
+    if (before > 1 && distance(a, target) > before - dt * 0.4) {
+      a.stuck += dt;
+      if (a.stuck > 0.25)
+        walk(
+          a,
+          at(a.x + side * (s.p.z - a.z), a.z - side * (s.p.x - a.x)),
+          dt * 2,
+          terrain(s),
+        );
+    } else if (d < 4) a.stuck = 0;
+    if (d > 18 || (a.stuck > 2 && d > 3)) regroup(s);
+  }
+  if (state) regroup(state);
+  function tick(s: State, dt: number, yaw: number) {
     if (!s.ally) return;
-    if(s.maya)follow(maya,-1,s,dt,yaw)
+    if (s.maya) follow(maya, -1, s, dt, yaw);
     if (s.leonHP <= 0) {
       leon.down += dt;
       if (leon.down > 9) {
@@ -76,11 +109,13 @@ const maya={...engineer,stay:false,stuck:0}
         leon.stuck = 4;
       }
     } else {
-follow(leon,1,s,dt,yaw)
+      follow(leon, 1, s, dt, yaw);
       leon.timer -= dt;
       const enemy =
         encounter(s) &&
-        live().find((g) => distance(leon, g) < 11 && sight(leon, g, terrain(s)));
+        live().find(
+          (g) => distance(leon, g) < 11 && sight(leon, g, terrain(s)),
+        );
       if (enemy && leon.timer <= 0) {
         hit(enemy, 18 + 4 * s.bond);
         leon.timer = 1.45;
@@ -110,10 +145,10 @@ follow(leon,1,s,dt,yaw)
       if (range < 10 && g.timer <= 0) {
         if (target === leon) s.leonHP = Math.max(0, s.leonHP - 10);
         else s.hp -= 8;
-        g.timer = (s.region?1.6:2.1) + i * 0.17;
+        g.timer = (s.region ? 1.6 : 2.1) + i * 0.17;
         sound(95, 0.16, false, "sawtooth");
       }
     }
   }
-  return { guards, maya,command,leon, tick, fire, live };
+  return { guards, maya, command, leon, tick, fire, live };
 }

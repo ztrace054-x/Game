@@ -20,13 +20,33 @@ const opening = [
   },
   { time: 10, pos: [0, 3.06, 33.89], look: [0, 2.02, 29], line: "" },
 ];
-const arrival=[
- {time:0,pos:[4,24,36],look:[0,7,-20],line:'Blackstone District   /   Kiln Nine'},
- {time:3,pos:[1,5,23],look:[0,3,-26],line:'Leon   •   Three shifts a day. Then one night, no names on the board.'},
- {time:6,pos:[-2,2,33],look:[0,1.4,29],line:'Adrian   •   Let’s find the original ledger.'},
- {...opening[3],time:8}]
-export function cinema(camera: PerspectiveCamera, t: number,industrial=false) {
- const shots=industrial?arrival:opening
+const arrival = [
+  {
+    time: 0,
+    pos: [4, 24, 36],
+    look: [0, 7, -20],
+    line: "Blackstone District   /   Kiln Nine",
+  },
+  {
+    time: 3,
+    pos: [1, 5, 23],
+    look: [0, 3, -26],
+    line: "Leon   •   Three shifts a day. Then one night, no names on the board.",
+  },
+  {
+    time: 6,
+    pos: [-2, 2, 33],
+    look: [0, 1.4, 29],
+    line: "Adrian   •   Let’s find the original ledger.",
+  },
+  { ...opening[3], time: 8 },
+];
+export function cinema(
+  camera: PerspectiveCamera,
+  t: number,
+  industrial = false,
+) {
+  const shots = industrial ? arrival : opening;
   const i = shots.findIndex((a) => a.time > t);
   if (i < 1) return null;
   const a = shots[i - 1],

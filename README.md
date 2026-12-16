@@ -11,11 +11,13 @@ Start with New Game. Enter skips the opening. Follow the amber diamond north alo
 | WASD, left Shift, Space | Walk, sprint, jump |
 | Mouse, wheel | Look and zoom. Click the scene to capture the mouse or right-drag if capture is denied |
 | E, Q | Interact, confirm a green shelter preview, cancel preview |
-| F | Hold or recall Leon |
+| F / G / C | Hold or follow, regroup, squad orders |
 | 1, 2, click, R | Unarmed, Arc, pulse in facing direction, recharge |
 | I, P or Esc | Journal and inventory, pause menu with respawn and saves |
 
-One save slot per browser origin. Clearing site storage removes the save. Continue resumes the current mission with fresh encounter actors. Use Low graphics on slower systems.
+After claiming Market Ward, press **M** to travel to Blackstone. Find the shift ledger, enter Maya’s shed from the east, then gather the squad at the yellow whistle pad. Salvage two marked crates and build inside Bay 9. Press E near the bench to tune the Arc. M also returns you to Ironhaven.
+
+One save slot per browser origin. Clearing site storage removes the save. Continue resumes the current mission with guard health preserved and positions reset. Use Low graphics on slower systems.
 
 ### Development
 

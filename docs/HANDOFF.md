@@ -14,3 +14,4 @@ Implemented in this release are the real-time intro, third-person district, six 
 0.2 checkpoint A from 57396e4. Schema v2, region collisions, travel and Act II rules pass tsc and 10 unit tests. Next wire the scenes, controls and actors. Not yet deployed.
 
 0.2 integration on c427ada. Two rendered districts, Maya, commands, travel, salvage, bench tuning and second capture passed the accelerated Chromium campaign (12 missions, reload and repeated transfers). Next correct rail/shed overlap, inspect workshop, run final suite and publish.
+From 6e04069, corrected rail geometry, validated backup recovery and inspected the bench and industrial arrival. Strict build, 11 unit and 2 Chromium tests passed. Next verify Pages.

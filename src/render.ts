@@ -61,13 +61,13 @@ export function human(color: string) {
     part(arm, "#513d33", 0, -0.607, -0.06, 0.135, 0.18, 0.15, round);
     part(arm, gold, 0, -0.209, 0, 0.195, 0.045, 0.217);
   }
-for(const side of [-1,1]){
- part(root,dark,side*.073,1.606,-.167,.048,.024,.022)
- part(root,skin,side*.174,1.57,0,.052,.1,.062,round)
- part(root,'#4a524d',side*.2,.88,.13,.125,.15,.18)
- }
- part(root,skin,0,1.55,-.184,.05,.073,.05,round)
- const arc = part(
+  for (const side of [-1, 1]) {
+    part(root, dark, side * 0.073, 1.606, -0.167, 0.048, 0.024, 0.022);
+    part(root, skin, side * 0.174, 1.57, 0, 0.052, 0.1, 0.062, round);
+    part(root, "#4a524d", side * 0.2, 0.88, 0.13, 0.125, 0.15, 0.18);
+  }
+  part(root, skin, 0, 1.55, -0.184, 0.05, 0.073, 0.05, round);
+  const arc = part(
     limbs[3],
     "#58faff",
     0,
@@ -80,14 +80,17 @@ for(const side of [-1,1]){
   );
   return {
     root,
-    pose(t: number, speed: number, armed = false,jump=0,action=0) {
+    pose(t: number, speed: number, armed = false, jump = 0, action = 0) {
       arc.visible = armed;
       limbs.forEach(
         (limb, i) =>
           (limb.rotation.x =
             i === 3 && armed
-              ? 1.38-action*.65
-              : (i%2===0?jump*(i===0?.62:-.38):action*.85)+Math.sin(t) * [1, -1, -1, 1][i] * speed * 0.64),
+              ? 1.38 - action * 0.65
+              : (i % 2 === 0
+                  ? jump * (i === 0 ? 0.62 : -0.38)
+                  : action * 0.85) +
+                Math.sin(t) * [1, -1, -1, 1][i] * speed * 0.64),
       );
       root.scale.y = 1 + Math.abs(Math.sin(t)) * speed * 0.025;
     },
@@ -133,35 +136,47 @@ export function createView() {
   });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.038;
-  const world=district(scene)
- const warm=new T.PointLight('#ffac60',34,10),cool=new T.PointLight('#78edff',44,12)
- scene.add(warm,cool)
- let region=0
- function load(id:number){
- region=id;world.load(id)
- warm.position.set(id?-7:8,3,id?10:1);cool.position.set(id?0:-8,3,id?-14:-17)
- }
- load(0)
- const maya=human('#247f86'),residents=[human('#754751'),human('#67734a')]
- part(maya.root,'#ffc03d',0,1.77,0,.42,.26,.43,round)
- part(maya.root,'#ffad35',0,1.72,-.12,.39,.043,.36)
- part(maya.root,'#603723',0,1.57,.21,.14,.4,.2,round)
- const bench=new T.Group();scene.add(bench)
- for(const x of [-.82,.82])for(const z of [-.65,.65])part(bench,'#36424b',x,.5,z,.14,1,.14)
- part(bench,'#d68830',0,1,0,2,.19,1.6)
- part(bench,'#25444a',0,1.54,-.72,2,1,.15)
- for(const x of [-.6,-.2,.2,.6])part(bench,'#79ffff',x,1.55,-.62,.12,.6,.1)
- const salvage=[-5,5].map(x=>{
- const o=new T.Group();scene.add(o);o.position.set(x,0,-6)
- part(o,'#b36a36',0,.6,0,1.2,1.2,1.2)
- for(const i of [-1,1])part(o,'#e7a451',0,.6,.62,.13,1.5,.09).rotation.z=i*.78
- return o
- })
- 
+  const world = district(scene);
+  const warm = new T.PointLight("#ffac60", 34, 10),
+    cool = new T.PointLight("#78edff", 44, 12);
+  scene.add(warm, cool);
+  let region = 0;
+  function load(id: number) {
+    region = id;
+    world.load(id);
+    warm.position.set(id ? -7 : 8, 3, id ? 10 : 1);
+    cool.position.set(id ? 0 : -8, 3, id ? -14 : -17);
+  }
+  load(0);
+  const maya = human("#247f86"),
+    residents = [human("#754751"), human("#67734a")];
+  part(maya.root, "#ffc03d", 0, 1.77, 0, 0.42, 0.26, 0.43, round);
+  part(maya.root, "#ffad35", 0, 1.72, -0.12, 0.39, 0.043, 0.36);
+  part(maya.root, "#603723", 0, 1.57, 0.21, 0.14, 0.4, 0.2, round);
+  const bench = new T.Group();
+  scene.add(bench);
+  for (const x of [-0.82, 0.82])
+    for (const z of [-0.65, 0.65])
+      part(bench, "#36424b", x, 0.5, z, 0.14, 1, 0.14);
+  part(bench, "#d68830", 0, 1, 0, 2, 0.19, 1.6);
+  part(bench, "#25444a", 0, 1.54, -0.72, 2, 1, 0.15);
+  for (const x of [-0.6, -0.2, 0.2, 0.6])
+    part(bench, "#79ffff", x, 1.55, -0.62, 0.12, 0.6, 0.1);
+  const salvage = [-5, 5].map((x) => {
+    const o = new T.Group();
+    scene.add(o);
+    o.position.set(x, 0, -6);
+    part(o, "#b36a36", 0, 0.6, 0, 1.2, 1.2, 1.2);
+    for (const i of [-1, 1])
+      part(o, "#e7a451", 0, 0.6, 0.62, 0.13, 1.5, 0.09).rotation.z = i * 0.78;
+    return o;
+  });
+
   const hero = human("#2a454e"),
     leon = human("#b2622e"),
     guards = Array.from({ length: 3 }, () => human("#b72929"));
-  for (const a of [hero, leon,maya,...residents, ...guards]) scene.add(a.root);
+  for (const a of [hero, leon, maya, ...residents, ...guards])
+    scene.add(a.root);
   const beacon = new T.Mesh(
     new T.OctahedronGeometry(0.34),
     new T.MeshBasicMaterial({
@@ -196,7 +211,8 @@ export function createView() {
   scene.add(preview);
   let quality = 1;
   function resize(q = quality) {
-    quality = q;warm.visible=cool.visible=q>0;
+    quality = q;
+    warm.visible = cool.visible = q > 0;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio([0.72, 1, Math.min(1.6, devicePixelRatio)][q]);
@@ -238,7 +254,9 @@ export function createView() {
     const day = 0.58 + 0.42 * Math.cos(t / 85);
     sky.position.copy(camera.position);
     sky.material.uniforms.day.value = day;
-    scene.fog!.color.set("#243857").lerp(new T.Color(region?"#cfafa0":"#ffc493"), day);
+    scene
+      .fog!.color.set("#243857")
+      .lerp(new T.Color(region ? "#cfafa0" : "#ffc493"), day);
     ambient.intensity = 1.04 + day * 1.1;
     sun.intensity = day * 3.4;
     sun.position.set(p.x + 18, 38, p.z - 42);
@@ -247,7 +265,12 @@ export function createView() {
     renderer.render(scene, camera);
   }
   return {
-    renderer,load,maya,residents,salvage,bench,
+    renderer,
+    load,
+    maya,
+    residents,
+    salvage,
+    bench,
     scene,
     camera,
     hero,

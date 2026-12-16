@@ -1,7 +1,6 @@
-# Scope and verification gaps
+# Release 0.2 limits
 
-- Only Market Ward is playable. Distant towers are scenery. The perimeter uses hard bounds. Shops use menus. No interiors, vehicles, civilian simulation, streamed regions or full rigid body physics. Cosmetic props can overlap actors. Jumping does not clear planar blockers.
-- One fixed mission sequence, one purchasable item and one shelter type. No branching, selling, upgrades, weather, food, persistent destruction or repeatable encounters. Guard state and Leon's hold order reset on Continue. Leon steers locally and can reposition if stuck. His bond currently increases only at the final claim.
-- The Arc uses directional assistance and ignores vertical aim. Audio is synthesized. No voice work. Lighting cycles without a changing sun path. Browser capture and audio policies vary. Use P to pause and right drag for look if needed.
-- Save data is local to the site origin. Invalid data disables Continue. There is no cloud backup or older schema migration yet.
-- No physical GPU benchmark, Firefox/Safari coverage, audible mix assessment or full-screen test. Natural cinematic completion, prolonged exploration, defeat, jump and camera edge cases still need manual acceptance. Vite warns about the single JS chunk. Actions succeeded with a Node 20 action-runtime deprecation warning. Review action versions on the next CI update.
+- Market Ward and Kiln Nine only. Hard map edges, cosmetic props without collision and planar jump constraints remain. Two scripted residents in Ironhaven. No vehicles, full structural physics or enterable factories beyond the open shed and bay.
+- Linear story. One shelter and one workbench, one paid upgrade, two breakable crates. No removal, storage, decoration or barrier placement. Maya grants fabrication and follows orders. Leon handles combat. Local steering can reposition allies. Hold orders and enemy positions reset on loading or travel.
+- Regional generation is synchronous and can hitch. No physical GPU profile, long-run GPU memory trace, full-screen, audio mix, Firefox or Safari acceptance yet. The production JS warning exceeds Vite’s 500 kB chunk threshold. Review Actions runtime deprecation warnings on CI maintenance.
+- Saves are browser-local. A rolling backup helps with malformed data but cannot survive cleared storage. Migration tests use a representative v1 fixture.
