@@ -11,3 +11,7 @@ Future design gates construction types behind Maya, weather and supplies behind 
 ## Brotherhood update
 
 The shared freight map opens after capture. Both recruits must gather for the pact. Maya grants one four-metal bench from two salvage crates. At the bench, 40 credits increase Arc pulse power from 34 to 50. The second encounter shortens collector recovery between attacks. Kiln Nine pays 120 credits and increases combined income to 15 per world minute. The earlier Maya and spending proposals above are superseded by this build.
+
+## Frontier
+
+Energy drains in Ashwood, faster during sprints. At zero the player can walk to safety. Elias reduces drain and three rations provide recovery. The cedar and slate nodes provide six wood and four stone, enough for a four-wood, two-stone cabin and a two-wood, two-stone campfire. Dismantling refunds the same materials exactly once. Needle Ford adds 160 credits on capture and raises combined minute income to 30.

@@ -1,6 +1,7 @@
-# Release 0.2 limits
+# Release 0.3 limits
 
-- Market Ward and Kiln Nine only. Hard map edges, cosmetic props without collision and planar jump constraints remain. Two scripted residents in Ironhaven. No vehicles, full structural physics or enterable factories beyond the open shed and bay.
-- Linear story. One shelter and one workbench, one paid upgrade, two breakable crates. No removal, storage, decoration or barrier placement. Maya grants fabrication and follows orders. Leon handles combat. Local steering can reposition allies. Hold orders and enemy positions reset on loading or travel.
-- Regional generation is synchronous and can hitch. No physical GPU profile, long-run GPU memory trace, full-screen, audio mix, Firefox or Safari acceptance yet. The production JS warning exceeds Vite’s 500 kB chunk threshold. Review Actions runtime deprecation warnings on CI maintenance.
-- Saves are browser-local. A rolling backup helps with malformed data but cannot survive cleared storage. Migration tests use a representative v1 fixture.
+- Three playable regions, three recruits and a linear 18-mission story. Crimson Harbor, Dominion Capital, Nova and Marcus are future content.
+- Ashwood uses a sampled surface and horizontal blockers. The river crossing is the bridge. Cosmetic props and some distant scenery have no collision. No swimming, rigid bodies, weather or advanced locomotion. Local steering can reposition companions. Hold orders and enemy positions reset on travel.
+- One cabin and one fire per save, inside the clearing. Integrated floors, roof and doorway. No independent wall kit, hinged door, storage or building damage. Resource nodes are finite. Rest remains available after eating the last ration.
+- District generation is synchronous. Low disables antialiasing at browser startup. Reload after changing presets for the context-level change. Software timings are below the 30 FPS target. No physical GPU benchmark, heap trace, cross-browser matrix, audio mix or fullscreen acceptance. Renderer counters cover Three.js resources, not all memory.
+- Browser-local saves and rolling backup can be lost if site storage is cleared. Vite still warns about bundle size. Update Actions runtime versions during CI maintenance.

@@ -47,29 +47,38 @@ Blackstone District is a belt of cold furnaces divided between the Kiln Council 
 8. **Common Keys**. Build a workshop at Haven. Give the council independent access for trust or retain scheduling authority for immediate output.
 9. **The Second Ledger**. Secure a loading yard by restoring three shift clocks. Leon discovers his brother was recorded as a voluntary departure. Stop him from destroying the ledger or lose the easiest proof of fraud.
 
-## Act III — The Frontier · Planned
+## Act III — The Frontier · Playable
+
+13. **Beyond the Industrial Horizon**. Claim Kiln Nine and follow the feeder line through the regional map to Ashwood.
+14. **Into the Unknown**. Survey the flood gauge at Needle Ford. Maya recognizes the high-water mark. The reservoir could have powered the cities.
+15. **The Last Pathfinder**. Cross the bridge to recruit Elias. He led the last family out and wants their new home kept secret.
+16. **Nature Provides**. Gather cedar, slate and berries. Elias cuts energy loss by 45% and teaches the crew to read the sheltered ground.
+17. **Foundations of Tomorrow**. Use Maya’s tools to establish a cabin in the clearing. Build a fire and rest before pushing north.
+18. **The Frontier Rises**. Clear the spillway patrol and restore the flow. Adrian recognizes his own delivery number on the cutoff order. The next lead is the harbor manifest.
+
+### Reserved side-story ideas
 
 Ashwood Wilderness supplies the reservoir above the cities. A washed-out pass, exposed ridge and changing river divide camps.
 
-13. **High Water**. Reach Needle Ford before cold drains energy. Gather dry bark and build a sheltered crossing. Elias joins after the last family crosses.
-14. **Unlisted**. Place a storehouse and choose whether to chart the settlement. A private route keeps refugees hidden. A public route enables faster deliveries and attracts collectors.
-15. **Gravity Feed**. Restore the old spillway. Compare water levels to the blackout timetable. There was power available on the first night. Adrian recognizes his delivery number.
+- **High Water**. Reach Needle Ford before cold drains energy. Gather dry bark and build a sheltered crossing. Elias joins after the last family crosses.
+- **Unlisted**. Place a storehouse and choose whether to chart the settlement. A private route keeps refugees hidden. A public route enables faster deliveries and attracts collectors.
+- **Gravity Feed**. Restore the old spillway. Compare water levels to the blackout timetable. There was power available on the first night. Adrian recognizes his delivery number.
 
 ## Act IV — The Crimson Conflict · Planned
 
 At Crimson Harbor the Tide Exchange controls bonded warehouses. Independent ferries move supplies between the container district and flooded apartment blocks.
 
-16. **Missing Tonnage**. Trace ghost cargo using tide boards. Recruit Nova by recovering crew wages from an impounded account.
-17. **Two Berths**. Back the ferry compact for evacuation capacity or accept the Exchange contract for steady income. Each closes the other's exclusive route.
-18. **Names in Salt**. Find the missing households on a harbor work roster, including Leon's brother. Rescue the shift now for trust or preserve the original archive for the capital hearing. Either path brings Marcus and a copy of Vey's seal.
+19. **Missing Tonnage**. Trace ghost cargo using tide boards. Recruit Nova by recovering crew wages from an impounded account.
+20. **Two Berths**. Back the ferry compact for evacuation capacity or accept the Exchange contract for steady income. Each closes the other's exclusive route.
+21. **Names in Salt**. Find the missing households on a harbor work roster, including Leon's brother. Rescue the shift now for trust or preserve the original archive for the capital hearing. Either path brings Marcus and a copy of Vey's seal.
 
 ## Act V — Dominion · Planned
 
 Dominion Capital shines because its headquarters draw a guaranteed minimum from every ward.
 
-19. **Roll Call**. Escort Marcus to Registry Square. Admit Adrian's delivery in public and ask Marcus to testify. Recruit him as coordinator if he accepts responsibility.
-20. **Five Minutes of Light**. Hold allied relays during a rolling transfer. Each independently governed district supplies one volunteer crew. Use the harbor alliance to move residents or buy reserve capacity.
-21. **The Last Signature**. Vey offers Adrian the dispatch chair. Publish the evidence and distribute control with three allied councils and testimony for **Common Current**. Accept central authority for **The Steward**, reliable power with a permanent levy. Reject the chair without a coalition for **Islands**, autonomous grids with rotating shortages.
+22. **Roll Call**. Escort Marcus to Registry Square. Admit Adrian's delivery in public and ask Marcus to testify. Recruit him as coordinator if he accepts responsibility.
+23. **Five Minutes of Light**. Hold allied relays during a rolling transfer. Each independently governed district supplies one volunteer crew. Use the harbor alliance to move residents or buy reserve capacity.
+24. **The Last Signature**. Vey offers Adrian the dispatch chair. Publish the evidence and distribute control with three allied councils and testimony for **Common Current**. Accept central authority for **The Steward**, reliable power with a permanent levy. Reject the chair without a coalition for **Islands**, autonomous grids with rotating shortages.
 
 Afterward retain buildings, relationships and claimed routes. Common Current opens council requests, The Steward adds levy disputes and Islands generates inter-grid supply runs. Leon either runs Haven or leaves a key for the next porter. Maya audits the grid, Elias updates the map according to his promise, Nova settles the ferry charter and Marcus's testimony determines whether he commands or retires.
 

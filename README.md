@@ -17,6 +17,10 @@ Start with New Game. Enter skips the opening. Follow the amber diamond north alo
 
 After claiming Market Ward, press **M** to travel to Blackstone. Find the shift ledger, enter Maya’s shed from the east, then gather the squad at the yellow whistle pad. Salvage two marked crates and build inside Bay 9. Press E near the bench to tune the Arc. M also returns you to Ironhaven.
 
+### Act III · The Frontier
+
+Claim Kiln Nine, press **M** and choose **Travel to Ashwood**. Read the gauge by the bridge and cross to meet Elias. Gather all three supplies. Use **H** to eat. Low energy limits sprinting. Walk into the marked clearing and press **B** to build. Rotate with **T**, confirm a green placement with **E** or cancel with **Q**. The bar on the preview marks the entrance. Use **E** inside the cabin or near a fire to rest. **B** near a structure also offers dismantling. Put the cabin back before restoring the spillway.
+
 One save slot per browser origin. Clearing site storage removes the save. Continue resumes the current mission with guard health preserved and positions reset. Use Low graphics on slower systems.
 
 ### Development
