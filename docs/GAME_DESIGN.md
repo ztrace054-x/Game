@@ -1,0 +1,9 @@
+# Market Ward slice
+
+Deliver a complete first transformation from solitary courier to steward of one block. Use amber for objectives, mint for allies and red for hostiles. The railway frames the goal. The exchange and Haven sit on opposite sidewalks so the player learns to turn and read the radar.
+
+Explore freely inside the perimeter. A single active mission gates progression. Cells pay 50 credits collectively. The Arc costs 30 and recharges without consumables. Three recovered cells power one shelter within four meters of Haven. Restore health near it. Sprint spends renewable stamina. A loss resets the encounter and returns Adrian to the street or Haven with earned items.
+
+Leon can hold a corner, follow and assist in range. The final relay requires three defeated Wardens and a separate claim. Award 80 credits, a bond increase and five credits on each subsequent world minute boundary. Continue exploring after capture. Income has no second spending outlet yet.
+
+Future design gates construction types behind Maya, weather and supplies behind Elias, transport behind Nova and coordinated squad orders behind Marcus. Avoid mandatory hunger chores in Market Ward. Later missions should create competing uses for surplus without making the main route unaffordable.

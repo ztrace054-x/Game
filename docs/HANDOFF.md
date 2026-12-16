@@ -1,0 +1,1 @@
+~/Documents/Game on main tracking ztrace054-x/Game, initial upstream 59b6b69. npm ci, npm run dev. npm test, npm run build, npx playwright install chromium --only-shell, npm run smoke. Nine unit and two Chromium tests passed. Six missions and local Continue verified. Pages verification in progress.
