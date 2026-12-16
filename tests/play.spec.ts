@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
-test("Market Ward and Kiln Nine campaign, reload and return", async ({
-  page,
-}) => {
+test("Three-region campaign, reload and return", async ({ page }) => {
+  test.setTimeout(120000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -34,7 +33,7 @@ test("Market Ward and Kiln Nine campaign, reload and return", async ({
       };
     }
   });
-  await page.goto("/");
+  await page.goto("/?stats");
   const frames = (n = 1) =>
     page.evaluate((n) => (window as any).framesForTest(n), n);
   const click = (name: string) =>
@@ -195,6 +194,140 @@ test("Market Ward and Kiln Nine campaign, reload and return", async ({
     stage: 12,
     tuned: true,
     bench: { x: expect.any(Number) },
+  });
+  // Carry the legitimately earned Act II checkpoint through the exact v2 schema.
+  await press("p");
+  await click("Save & Exit");
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.dominion);
+    for (const k of [
+      "elias",
+      "wood",
+      "stone",
+      "food",
+      "energy",
+      "picked",
+      "cabin",
+      "fire",
+      "fordOwned",
+    ])
+      delete s[k];
+    s.version = 2;
+    s.guardHP = [0, 0, 0];
+    localStorage.dominion = JSON.stringify(s);
+    localStorage.removeItem("dominionBackup");
+  });
+  await page.reload();
+  await click("Continue");
+  await frames(2);
+  await page.evaluate(() => {
+    (window as any).fast = true;
+  });
+  const route = async (name: string) => {
+    await press("m");
+    await expect(
+      page.getByText("Regional routes", { exact: true }),
+    ).toBeVisible();
+    await click(name);
+    await frames(2);
+  };
+  await route("Travel to Ashwood");
+  await expect(page.locator("#film")).toContainText("Ashwood");
+  await press("Enter");
+  await stage(13);
+  await walk("w", 21);
+  await press("e");
+  await stage(14);
+  await walk("w", 33);
+  await walk("a", 11);
+  await press("e");
+  await click("Recruit Elias");
+  await stage(15);
+  await press("f");
+  await frames(2);
+  await expect(page.locator("#status")).toContainText("Elias　Hold");
+  await press("g");
+  await walk("w", 20);
+  await press("e");
+  await walk("d", 24);
+  await press("e");
+  await walk("a", 13);
+  await walk("w", 16);
+  await press("e");
+  await stage(16);
+  await press("h");
+  await frames(2);
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.dominion));
+  expect((await stored()).food).toBe(2);
+  const cabin = async () => {
+    await press("b");
+    await click("Cabin　4 wood · 2 stone");
+  };
+  await cabin();
+  await press("e");
+  await stage(16);
+  await press("q");
+  await walk("w", 13);
+  await cabin();
+  for (let n = 0; n < 4; n++) await press("t");
+  await press("e");
+  await stage(17);
+  await walk("w", 10);
+  await press("e");
+  expect((await stored()).energy).toBe(100);
+  await walk("s", 10);
+  await walk("d", 15);
+  await press("b");
+  await click("Campfire　2 wood · 2 stone");
+  await press("e");
+  expect((await stored()).fire).toMatchObject({ x: 6 });
+  await walk("a", 6);
+  await walk("w", 46);
+  await walk("a", 9);
+  await page.mouse.down();
+  await frames(120);
+  await page.mouse.up();
+  await walk("w", 36);
+  await press("e");
+  await stage(18);
+  await press("p");
+  await click("Save & Exit");
+  await page.reload();
+  await click("Continue");
+  await frames(2);
+  await expect(page.locator("#task")).toContainText("Needle Ford / Allied");
+  await page.evaluate(() => {
+    (window as any).fast = true;
+  });
+  const counts = async () =>
+    JSON.parse((await page.locator("body>canvas").getAttribute("data-stats"))!);
+  const samples = [];
+  for (let i = 0; i < 20; i++) {
+    await route(i % 2 ? "Travel to Blackstone" : "Return to Ironhaven");
+    await route("Travel to Ashwood");
+    samples.push(await counts());
+  }
+  console.log(
+    "Renderer after round trips 1, 10, 20",
+    samples[0],
+    samples[9],
+    samples[19],
+  );
+  expect(samples[19].geometries).toBeLessThanOrEqual(samples[1].geometries);
+  expect(samples[19].textures).toBeLessThanOrEqual(samples[1].textures);
+  await route("Return to Ironhaven");
+  expect(await stored()).toMatchObject({
+    version: 3,
+    region: 0,
+    stage: 18,
+    fordOwned: true,
+    tuned: true,
+    elias: true,
+    cabin: { x: 0 },
+    fire: { x: 6 },
+    wood: 0,
+    stone: 0,
+    food: 2,
   });
   expect(errors).toEqual([]);
 });

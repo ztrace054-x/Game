@@ -16,3 +16,5 @@ Verified strict typecheck and Vite build, nine Vitest cases and two Playwright t
 
 An early selector timed out and a duplicate preview process conflicted. The final harness uses text selectors and one preview. A route hit a lamp. Adjusted the path to pass beside it. Raised the camera aim point to clear Adrian's head. Added rail support collisions and rejection of unaffordable purchase checkpoints.
 0.3 A from a59ae90. Baseline 11 tests/build passed. Batched actor streams, independent follower recovery and Low preset built. Blackstone Low 800×540 Chromium SwiftShader, 12 frames after 4 warm-ups, 157 to 44 calls and 6.0 to 7.9 FPS. Hardware untested. Next integrate Ashwood, then measure repeated transfers.
+
+0.3 B–D on 362c278. Integrated the third region, six missions, Elias, camp kit, survival and v3 migration. Strict production build and 13 unit tests passed. Accelerated campaign reached the spillway and reloaded, then encountered a delayed pointer unlock on repeated travel. Fix applied. Next verify final campaign, renderer counters and Pages.

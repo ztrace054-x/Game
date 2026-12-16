@@ -1,3 +1,4 @@
+import { canPass, type Camp } from "./frontier";
 export const regions = [
   ["Ironhaven City", "Market Ward", "urban"],
   ["Blackstone District", "Kiln Nine", "industrial"],
@@ -64,6 +65,7 @@ const supports = [-8, 8].flatMap((x) =>
 );
 const solids = [...barriers, ...supports];
 export function clear(p: Point, r = 0.42, extra?: Terrain, y = 0) {
+  if (extra && "picked" in extra) return canPass(p, r, extra, y);
   const yard = extra && "broken" in extra ? extra : null;
   const obstacle = extra && "broken" in extra ? extra.bench : extra;
   if (
@@ -140,4 +142,4 @@ export const factories = [
   ]),
 ].map(([x, z, w, d, h]) => ({ x, z, w, d, h }));
 export type Yard = { bench: Point | null; broken: number[] };
-export type Terrain = Point | Yard | null;
+export type Terrain = Point | Yard | Camp | null;

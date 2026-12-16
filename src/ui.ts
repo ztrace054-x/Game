@@ -1,3 +1,4 @@
+import { harvest, huts } from "./frontier";
 import { options } from "./audio";
 import { missions, type State } from "./game";
 import { blocks, factories, type Point } from "./world";
@@ -13,7 +14,7 @@ export function button(name: string, action: () => void, primary = false) {
 export function title() {
   panel.innerHTML = `<header><svg viewBox="0 0 48 42"><path d="M0 4l13 10 11-14 11 14L48 4l-7 26H7zm9 30h30l-2 5H11z"/><path fill="#111d24" d="M24 10l6 10-6 6-6-6z"/></svg>Project Dominion<span>01 &nbsp; / &nbsp; Ironhaven City</span></header>
  <h1><small>Rise of</small>Dominion</h1><div class="subtitle">THE BROKEN WORLD</div>
- <footer>Act II &nbsp; — &nbsp; The Brotherhood <span>Build &nbsp; 0.2</span></footer>`;
+ <footer>Act III &nbsp; — &nbsp; The Frontier <span>Build &nbsp; 0.3</span></footer>`;
 }
 export function settingsUI(change: () => void) {
   panel.innerHTML =
@@ -62,16 +63,33 @@ export function hud(
   prompt: string,
   reload: number,
   maya: Point,
+  elias: Point,
 ) {
   const m = missions[s.stage];
-  const zone = s.region
-    ? "Blackstone • Kiln Nine" + (s.kiln ? " / Allied" : "")
-    : "Market Ward" + (s.owned ? " / Allied" : "");
+  const zone =
+    s.region === 2
+      ? "Ashwood • Needle Ford" + (s.fordOwned ? " / Allied" : "")
+      : s.region
+        ? "Blackstone • Kiln Nine" + (s.kiln ? " / Allied" : "")
+        : "Market Ward" + (s.owned ? " / Allied" : "");
   el("task").innerHTML = m
-    ? `<b>${String(s.stage + 1).padStart(2, "0")}　${m[0]}</b><br>${s.stage >= 6 && !s.region ? "M　Travel to Blackstone" : m[1]} ${s.stage === 2 ? s.collected.length + "/3" : s.stage === 10 ? s.metal + "/4" : ""}<br>${target ? Math.round(Math.hypot(target.x - s.p.x, target.z - s.p.z)) + " m　" : ""}${zone}`
-    : "<b>" + zone + "</b><br>Free roam　+15 ₡ per minute";
+    ? `<b>${String(s.stage + 1).padStart(2, "0")}　${m[0]}</b><br>${s.stage >= 12 && s.region !== 2 ? "M　Travel to Ashwood" : s.stage >= 6 && !s.region ? "M　Travel to Blackstone" : m[1]} ${s.stage === 15 ? s.picked.length + "/3" : s.stage === 2 ? s.collected.length + "/3" : s.stage === 10 ? s.metal + "/4" : ""}<br>${target ? Math.round(Math.hypot(target.x - s.p.x, target.z - s.p.z)) + " m　" : ""}${zone}`
+    : "<b>" + zone + "</b><br>Free roam　+30 ₡ per minute";
   el("status").innerHTML =
     `<b>Vale　${Math.ceil(s.hp)}</b>　 ${s.money} ₡<i><span style="width:${s.hp}%"></span></i><i><span style="width:${stamina}%"></span></i>${s.ally ? "Leon　" + (s.leonHP <= 0 ? "Recovering" : stay ? "Hold" : "Follow") + "　" + Math.ceil(s.leonHP) : "Solo"}${s.maya ? "<br>Maya　" + (stay ? "Hold" : "Follow") + "　 •　 " + s.metal + " metal" : ""}`;
+  if (s.region === 2 || s.elias)
+    el("status").innerHTML +=
+      "<br>" +
+      (s.elias ? "Elias　" + (stay ? "Hold" : "Follow") + "　 •　 " : "") +
+      "Energy " +
+      Math.ceil(s.energy) +
+      "<br>H　Rations " +
+      s.food +
+      "　 •　 " +
+      s.wood +
+      " wood　 " +
+      s.stone +
+      " stone";
   el("equip").innerHTML =
     "<b>" +
     (s.equipped
@@ -88,7 +106,17 @@ export function hud(
   map.scale(1.65, 1.65);
   map.translate(-s.p.x, -s.p.z);
   map.fillStyle = "#586670";
-  for (const b of s.region ? factories : blocks)
+  if (s.region === 2) {
+    map.fillStyle = "#437990";
+    map.fillRect(-34, 11, 68, 8);
+    map.fillStyle = "#c09052";
+    map.fillRect(-2.6, 11, 5.2, 8);
+    map.fillStyle = "#73685c";
+    for (const h of huts) map.fillRect(h.x - 3, h.z - 3, 6, 6);
+    map.strokeStyle = "#caa064";
+    map.strokeRect(-7, -19, 14, 8);
+  }
+  for (const b of s.region === 2 ? [] : s.region ? factories : blocks)
     map.fillRect(b.x - b.w / 2, b.z - b.d / 2, b.w, b.d);
   const dot = (p: Point, color: string, r = 2) => {
     map.fillStyle = color;
@@ -97,7 +125,16 @@ export function hud(
     map.fill();
   };
   if (s.maya) dot(maya, "#97dcff");
-  if (s.region && s.bench) dot(s.bench, "#ffffff");
+  if (s.elias || s.region === 2) dot(elias, "#c6ef77");
+  if (s.region === 2) {
+    if (s.cabin) dot(s.cabin, "white");
+    if (s.fire) dot(s.fire, "orange");
+    if (s.stage === 15)
+      harvest.forEach((p, i) => {
+        if (!s.picked.includes(i)) dot(p, "#ffd38a");
+      });
+  }
+  if (s.region === 1 && s.bench) dot(s.bench, "#ffffff");
   if (target) dot(target, "#ffc443", 3);
   if (s.ally) dot(friend, "#67f7d4");
   for (const e of enemies) dot(e, "#ff594e");

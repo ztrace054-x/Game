@@ -41,12 +41,29 @@ const arrival = [
   },
   { ...opening[3], time: 8 },
 ];
-export function cinema(
-  camera: PerspectiveCamera,
-  t: number,
-  industrial = false,
-) {
-  const shots = industrial ? arrival : opening;
+const wilderness = [
+  {
+    time: 0,
+    pos: [-9, 23, 36],
+    look: [0, 5, -33],
+    line: "Beyond Kiln Nine   /   Ashwood Wilderness",
+  },
+  {
+    time: 3.7,
+    pos: [2, 6, 21],
+    look: [-5, 2, 8],
+    line: "Leon   •   This is where the power came from.",
+  },
+  {
+    time: 6.7,
+    pos: [-2, 3, 32],
+    look: [0, 1.7, 29],
+    line: "Maya   •   Find the high-water mark. We need a date.",
+  },
+  { time: 9, pos: [0, 3.74, 33.89], look: [0, 2.7, 29], line: "" },
+];
+export function cinema(camera: PerspectiveCamera, t: number, region = 0) {
+  const shots = region === 2 ? wilderness : region ? arrival : opening;
   const i = shots.findIndex((a) => a.time > t);
   if (i < 1) return null;
   const a = shots[i - 1],

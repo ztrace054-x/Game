@@ -1,4 +1,14 @@
 import {
+  frontier,
+  validCamp,
+  gather,
+  install,
+  clearing,
+  ford,
+  pathfinder,
+  harvest,
+} from "./frontier";
+import {
   at,
   bay,
   council,
@@ -90,6 +100,36 @@ export const missions = [
     "Clear the collectors and claim Kiln Nine",
     "Maya • The Registry diverted power upriver. Follow the line to Ashwood.",
   ],
+  [
+    "Beyond the Industrial Horizon",
+    "M　Travel to Ashwood",
+    "Leon • We’ll follow the missing power upriver.",
+  ],
+  [
+    "Into the Unknown",
+    "Survey the water marks at Needle Ford",
+    "Maya • These marks put the reservoir above capacity on blackout night.",
+  ],
+  [
+    "The Last Pathfinder",
+    "Meet Elias across the bridge",
+    "Elias • Stay close. The lee of the ridge will save your strength.",
+  ],
+  [
+    "Nature Provides",
+    "Gather cedar, slate and berries",
+    "Elias • That clearing was home to five families. Keep their names off the maps.",
+  ],
+  [
+    "Foundations of Tomorrow",
+    "Build a cabin in the clearing",
+    "Maya • The door faces home. Rest inside when the cold gets to you.",
+  ],
+  [
+    "The Frontier Rises",
+    "Clear the spillway and restore the flow",
+    "Adrian • That’s my delivery number. I carried the order to cut the grid.",
+  ],
 ];
 const expansion = () => ({
   region: 0,
@@ -102,7 +142,8 @@ const expansion = () => ({
   guardHP: [100, 100, 100],
 });
 export const fresh = () => ({
-  version: 2,
+  version: 3,
+  ...frontier(),
   ...expansion(),
   p: at(0, 29),
   hp: 100,
@@ -122,6 +163,17 @@ export const fresh = () => ({
 });
 export type State = ReturnType<typeof fresh>;
 export function goal(s: State) {
+  if (s.stage >= 12) {
+    if (s.stage === 18) return undefined;
+    if (s.region !== 2) return undefined;
+    if (s.stage === 13) return ford;
+    if (s.stage === 14) return pathfinder;
+    if (s.stage === 15)
+      return harvest
+        .filter((_, i) => !s.picked.includes(i))
+        .sort((a, b) => distance(s.p, a) - distance(s.p, b))[0];
+    return s.cabin ? relay : clearing;
+  }
   if (s.stage >= 6 && !s.region) return relay;
   if (s.stage === 10)
     return (
@@ -169,7 +221,14 @@ export function advance(
   )
     return false;
   if (stage === 6 || (stage > 6 && !s.region)) return false;
-  const target = stage === 2 ? supplies[index] : goal(s);
+  if (stage >= 12 && (s.region !== 2 || stage === 12)) return false;
+  if (stage === 16) {
+    if (!b || !install(s, "cabin", { ...b, turn: index })) return false;
+    s.stage++;
+    return true;
+  }
+  const target =
+    stage === 2 ? supplies[index] : stage === 15 ? harvest[index] : goal(s);
   if (!target || distance(s.p, target) > 3) return false;
   switch (stage) {
     case 1:
@@ -222,6 +281,20 @@ export function advance(
       if (remaining !== 0 || !s.bench) return false;
       s.kiln = true;
       s.money += 120;
+      s.guardHP = [100, 100, 100];
+      break;
+    case 14:
+      if (s.elias || !s.maya) return false;
+      s.elias = true;
+      break;
+    case 15:
+      if (!gather(s, index)) return false;
+      if (s.picked.length < 3) return true;
+      break;
+    case 17:
+      if (!s.cabin || remaining !== 0) return false;
+      s.fordOwned = true;
+      s.money += 160;
       break;
   }
   s.stage++;
@@ -232,15 +305,21 @@ export function decode(raw: string | null): State | null {
     const s: State = JSON.parse(raw || "null");
     if (s.version === 1 && s.stage <= 6)
       Object.assign(s, expansion(), { version: 2 });
+    if (s.version === 2 && s.stage <= 12 && s.region <= 1) {
+      Object.assign(s, frontier(), { version: 3 });
+      if (s.stage === 12) s.guardHP = [100, 100, 100];
+    }
     const int = (n: number, max: number) =>
       Number.isSafeInteger(n) && n >= 0 && n <= max;
     const point = (p: Point) => Number.isFinite(p.x) && Number.isFinite(p.z);
     if (
-      s.version !== 2 ||
-      !int(s.region, 1) ||
+      s.version !== 3 ||
+      !validCamp(s) ||
+      (s.region === 2 && s.stage < 13) ||
+      !int(s.region, 2) ||
       (s.region === 1 && s.stage < 7) ||
       s.maya !== s.stage >= 9 ||
-      s.kiln !== (s.stage === 12) ||
+      s.kiln !== s.stage >= 12 ||
       !Array.isArray(s.guardHP) ||
       s.guardHP.length !== 3 ||
       !s.guardHP.every((n) => Number.isFinite(n) && n >= 0 && n <= 100) ||
@@ -255,7 +334,7 @@ export function decode(raw: string | null): State | null {
       (s.stage >= 11
         ? !(s.bench && point(s.bench) && benchSpace(s, s.bench))
         : s.bench !== null) ||
-      !int(s.stage, 12) ||
+      !int(s.stage, 18) ||
       !int(s.money, 1e9) ||
       (s.stage === 3 && s.money < gear.price) ||
       !int(s.ammo, 8) ||
@@ -298,7 +377,9 @@ export function decode(raw: string | null): State | null {
 
 export const terrain = (s: State) => (s.region ? s : s.base);
 export const encounter = (s: State) =>
-  s.stage === 5 || (s.stage === 11 && s.region === 1);
+  s.stage === 5 ||
+  (s.stage === 11 && s.region === 1) ||
+  (s.stage === 17 && s.region === 2 && !!s.cabin);
 function benchSpace(s: State, p: Point) {
   return (
     distance(bay, p) <= 4 && clear(p, 1.1, { broken: s.broken, bench: null })
@@ -309,7 +390,7 @@ export function validBench(s: State, p: Point) {
 }
 export function tune(s: State) {
   if (
-    !s.region ||
+    s.region !== 1 ||
     !s.bench ||
     distance(s.p, s.bench) > 3 ||
     s.tuned ||
@@ -320,9 +401,16 @@ export function tune(s: State) {
   return true;
 }
 export function travel(s: State, to: number) {
-  if (!s.owned || s.stage < 6 || ![0, 1].includes(to) || s.region === to)
+  if (
+    !s.owned ||
+    s.stage < 6 ||
+    ![0, 1, 2].includes(to) ||
+    (to === 2 && !s.kiln) ||
+    s.region === to
+  )
     return false;
   if (s.stage === 6) s.stage++;
+  if (s.stage === 12 && to === 2) s.stage++;
   s.region = to;
   s.p = at(0, to ? 29 : -43);
   return true;

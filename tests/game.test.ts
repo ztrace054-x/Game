@@ -69,7 +69,7 @@ it("rejects malformed and inconsistent saves", () => {
     { stage: 7 },
     { money: -1 },
     { p: at(16, 21) },
-    { version: 3 },
+    { version: 4 },
     { hp: null },
     { collected: [0, 0] },
     { ally: true },
@@ -149,7 +149,7 @@ it("migrates old saves, gates travel and completes the foundry exactly once", ()
     time: 70,
   };
   const s = decode(JSON.stringify(old))!;
-  expect(s.version).toBe(2);
+  expect(s.version).toBe(3);
   expect(s.money).toBe(100);
   expect(regions[1][0]).toContain("Blackstone");
   expect(travel(fresh(), 1)).toBe(false);
@@ -211,4 +211,114 @@ it("orders both recruits to hold and regroups in the active terrain", () => {
     expect(clear(actor, 0.42, terrain(s))).toBe(true);
     expect(Math.abs(actor.x - s.p.x)).toBeLessThan(2);
   }
+});
+
+import {
+  eat,
+  rest,
+  trek,
+  install,
+  salvage,
+  ford,
+  pathfinder,
+  harvest,
+  ground,
+} from "../src/frontier";
+const oldKiln = {
+  version: 2,
+  p: at(0, -43),
+  hp: 80,
+  money: 189,
+  stage: 12,
+  collected: [0, 1, 2],
+  scrap: 0,
+  arc: true,
+  ammo: 4,
+  equipped: true,
+  base: at(-8, -20),
+  ally: true,
+  bond: 1,
+  leonHP: 80,
+  owned: true,
+  time: 90,
+  region: 1,
+  guardHP: [0, 0, 0],
+  maya: true,
+  kiln: true,
+  tuned: true,
+  broken: [0, 1],
+  metal: 0,
+  bench: at(0, -16),
+};
+function atFord() {
+  const s = decode(JSON.stringify(oldKiln))!;
+  expect(s.version).toBe(3);
+  expect(s.tuned).toBe(true);
+  expect(s.guardHP).toEqual([100, 100, 100]);
+  expect(travel(s, 2)).toBe(true);
+  expect(advance(s, 14)).toBe(false);
+  s.p = ford;
+  expect(advance(s, 13)).toBe(true);
+  s.p = pathfinder;
+  expect(advance(s, 14)).toBe(true);
+  expect(advance(s, 14)).toBe(false);
+  return s;
+}
+it("migrates cleared Kiln saves and gates harvesting, consumption and claim", () => {
+  const s = atFord();
+  expect(install(s, "fire", { x: 0, z: -15, turn: 0 })).toBe(false);
+  for (const [i, n] of harvest.entries()) {
+    s.p = at(n.x, n.z);
+    expect(advance(s, 15, i)).toBe(true);
+    expect(advance(s, 15, i)).toBe(false);
+    expect(decode(JSON.stringify(s))).toEqual(s);
+  }
+  expect(s.wood).toBe(6);
+  expect(s.food).toBe(3);
+  trek(s, 10, true);
+  expect(s.energy).toBeLessThan(75);
+  expect(eat(s)).toBe(true);
+  expect(s.food).toBe(2);
+  s.p = at(0, -11);
+  expect(advance(s, 16, 0, at(0, -10))).toBe(false);
+  expect(advance(s, 16, 4, at(0, -15))).toBe(false);
+  expect(advance(s, 16, 1, at(0, -15))).toBe(true);
+  expect(clear(at(2, -15), 0.42, terrain(s))).toBe(true);
+  expect(clear(at(-2, -15), 0.42, terrain(s))).toBe(false);
+  s.p = at(0, -15);
+  expect(rest(s)).toBe(true);
+  expect(salvage(s, "cabin")).toBe(true);
+  expect(salvage(s, "cabin")).toBe(false);
+  s.p = at(0, -11);
+  expect(install(s, "cabin", { x: 0, z: -15, turn: 0 })).toBe(true);
+  s.p = at(6, -11);
+  expect(install(s, "fire", { x: 6, z: -15, turn: 0 })).toBe(true);
+  expect(s.wood + s.stone).toBe(0);
+  s.p = relay;
+  expect(advance(s, 17)).toBe(false);
+  expect(advance(s, 17, -1, undefined, 0)).toBe(true);
+  expect(advance(s, 17, -1, undefined, 0)).toBe(false);
+  expect(s.money).toBe(349);
+  for (const region of [0, 1, 2]) {
+    expect(travel(s, region)).toBe(true);
+    expect(decode(JSON.stringify(s))).toEqual(s);
+  }
+  expect(decode(JSON.stringify({ ...s, wood: 1 }))).toBeNull();
+  expect(decode(JSON.stringify({ ...s, p: at(10, 15) }))).toBeNull();
+});
+it("keeps the crossing open and regroups three followers on solid ground", () => {
+  const s = atFord();
+  s.p = at(0, 15);
+  expect(clear(s.p, 0.42, terrain(s))).toBe(true);
+  expect(clear(at(5, 15), 0.42, terrain(s))).toBe(false);
+  expect(ground(20, -5)).toBeGreaterThan(0);
+  const team = squad(s);
+  team.command(s, "Wait");
+  expect(team.elias.stay).toBe(true);
+  team.command(s, "Follow");
+  Object.assign(team.elias, at(22, -30));
+  team.tick(s, 0.05, 0);
+  expect(Math.abs(team.elias.x)).toBeLessThan(2);
+  for (const a of [team.leon, team.maya, team.elias])
+    expect(clear(a, 0.42, terrain(s))).toBe(true);
 });

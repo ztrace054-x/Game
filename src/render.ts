@@ -1,4 +1,6 @@
-import {options} from "./audio";
+import { campModels } from "./ashwood";
+import { ground } from "./frontier";
+import { options } from "./audio";
 import * as T from "three";
 import { district } from "./city";
 import { at, clear, relay, supplies, type Point } from "./world";
@@ -93,45 +95,52 @@ export function human(color: string) {
                   : action * 0.85) +
                 Math.sin(t) * [1, -1, -1, 1][i] * speed * 0.64),
       );
-      root.scale.y = 1 + Math.abs(Math.sin(t)) * speed * 0.025 + .004*Math.sin(performance.now()*.0028)*(1-speed);
+      root.scale.y =
+        1 +
+        Math.abs(Math.sin(t)) * speed * 0.025 +
+        0.004 * Math.sin(performance.now() * 0.0028) * (1 - speed);
     },
   };
 }
 // Keep the pose hierarchy off-scene. Two instance streams draw every visible actor.
-function actorBatches(scene:T.Scene, actors:ReturnType<typeof human>[]){
- const material=new T.MeshStandardMaterial()
- const streams=[cube,round].map(g=>{
-  const batch=new T.InstancedMesh(g,material,actors.length*64)
-  batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  batch.frustumCulled=false;batch.castShadow=true
-  scene.add(batch)
-  return batch
- })
- const rigs=actors.map(({root})=>{
- const parts:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]=[]
- root.traverse(o=>{if(o instanceof T.Mesh)parts.push(o)})
- return {root,parts}
- })
- return (eye:T.Vector3,range:number)=>{
- for(const b of streams)b.count=0
- for(const {root,parts} of rigs){
- if(!root.visible||root.position.distanceToSquared(eye)>range*range)continue
- root.updateMatrixWorld(true)
- for(const part of parts){
- if(!part.visible)continue
- const batch=streams[part.geometry===cube?0:1]
- batch.setColorAt(batch.count,part.material.color)
- batch.setMatrixAt(batch.count++,part.matrixWorld)
- }
- }
- for(const b of streams){
- b.instanceMatrix.needsUpdate=true
- if(b.instanceColor)b.instanceColor.needsUpdate=true
- }
- }
+function actorBatches(scene: T.Scene, actors: ReturnType<typeof human>[]) {
+  const material = new T.MeshStandardMaterial();
+  const streams = [cube, round].map((g) => {
+    const batch = new T.InstancedMesh(g, material, actors.length * 64);
+    batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    batch.frustumCulled = false;
+    batch.castShadow = true;
+    scene.add(batch);
+    return batch;
+  });
+  const rigs = actors.map(({ root }) => {
+    const parts: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
+    root.traverse((o) => {
+      if (o instanceof T.Mesh) parts.push(o);
+    });
+    return { root, parts };
+  });
+  return (eye: T.Vector3, range: number) => {
+    for (const b of streams) b.count = 0;
+    for (const { root, parts } of rigs) {
+      if (!root.visible || root.position.distanceToSquared(eye) > range * range)
+        continue;
+      root.updateMatrixWorld(true);
+      for (const part of parts) {
+        if (!part.visible) continue;
+        const batch = streams[part.geometry === cube ? 0 : 1];
+        batch.setColorAt(batch.count, part.material.color);
+        batch.setMatrixAt(batch.count++, part.matrixWorld);
+      }
+    }
+    for (const b of streams) {
+      b.instanceMatrix.needsUpdate = true;
+      if (b.instanceColor) b.instanceColor.needsUpdate = true;
+    }
+  };
 }
 export function createView() {
-  const renderer = new T.WebGLRenderer({ antialias: options.quality>0 }),
+  const renderer = new T.WebGLRenderer({ antialias: options.quality > 0 }),
     scene = new T.Scene(),
     camera = new T.PerspectiveCamera(58, 1, 0.065, 260);
   document.body.prepend(renderer.domElement);
@@ -180,8 +189,18 @@ export function createView() {
     world.load(id);
     warm.position.set(id ? -7 : 8, 3, id ? 10 : 1);
     cool.position.set(id ? 0 : -8, 3, id ? -14 : -17);
+    if (id === 2) {
+      warm.position.set(-3, 2, 8);
+      cool.position.set(0, 3, -48);
+    }
   }
   load(0);
+  const camp = campModels(scene);
+  const elias = human("#62713a");
+  part(elias.root, "#50392b", 0, 1.77, 0.01, 0.46, 0.19, 0.44, round);
+  part(elias.root, "#70573b", 0, 1.71, 0.01, 0.58, 0.055, 0.52, round);
+  part(elias.root, "#6c5442", 0, 1.49, -0.127, 0.31, 0.2, 0.19, round);
+  part(elias.root, "#a3a279", 0, 1.41, 0.28, 0.55, 0.14, 0.15, round);
   const maya = human("#247f86"),
     residents = [human("#754751"), human("#67734a")];
   part(maya.root, "#ffc03d", 0, 1.77, 0, 0.42, 0.26, 0.43, round);
@@ -209,8 +228,15 @@ export function createView() {
   const hero = human("#2a454e"),
     leon = human("#b2622e"),
     guards = Array.from({ length: 3 }, () => human("#b72929"));
-  const drawActors=actorBatches(scene,[hero,leon,maya,...residents,...guards])
-  const stats=new URLSearchParams(location.search).has("stats")
+  const drawActors = actorBatches(scene, [
+    hero,
+    leon,
+    maya,
+    elias,
+    ...residents,
+    ...guards,
+  ]);
+  const stats = new URLSearchParams(location.search).has("stats");
 
   const beacon = new T.Mesh(
     new T.OctahedronGeometry(0.34),
@@ -279,7 +305,9 @@ export function createView() {
     camera.position.copy(start);
     for (let i = 0.1; i <= zoom; i += 0.1) {
       const v = start.clone().addScaledVector(dir, i);
-      if (!clear(at(v.x, v.z), 0.18, extra, v.y) || v.y < 0.2) break;
+      const floor = region === 2 ? ground(v.x, v.z) : 0;
+      if (!clear(at(v.x, v.z), 0.18, extra, v.y - floor) || v.y < floor + 0.2)
+        break;
       camera.position.copy(v);
     }
     camera.lookAt(start.clone().sub(dir));
@@ -291,21 +319,32 @@ export function createView() {
     sky.material.uniforms.day.value = day;
     scene
       .fog!.color.set("#243857")
-      .lerp(new T.Color(region ? "#cfafa0" : "#ffc493"), day);
+      .lerp(
+        new T.Color(region === 2 ? "#a6c6c1" : region ? "#cfafa0" : "#ffc493"),
+        day,
+      );
+    if (scene.fog instanceof T.FogExp2)
+      scene.fog.density = region === 2 ? 0.011 : 0.015;
     ambient.intensity = 1.04 + day * 1.1;
     sun.intensity = day * 3.4;
-    sun.position.set(p.x + 18, 38, p.z - 42);
+    sun.position.set(p.x + (region === 2 ? -29 : 18), 38, p.z - 42);
     put(sun.target, p);
     world.update(camera.position, [80, 135, 190][quality]);
-    drawActors(camera.position,quality?95:52)
+    drawActors(camera.position, quality ? 95 : 52);
     renderer.render(scene, camera);
-    if(stats) renderer.domElement.dataset.stats=JSON.stringify({...renderer.info.memory,calls:renderer.info.render.calls,programs:renderer.info.programs?.length})
-
+    if (stats)
+      renderer.domElement.dataset.stats = JSON.stringify({
+        ...renderer.info.memory,
+        calls: renderer.info.render.calls,
+        programs: renderer.info.programs?.length,
+      });
   }
   return {
     renderer,
     load,
     maya,
+    elias,
+    camp,
     residents,
     salvage,
     bench,

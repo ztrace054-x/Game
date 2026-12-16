@@ -1,3 +1,4 @@
+import { pathfinder } from "./frontier";
 import {
   at,
   engineer,
@@ -47,22 +48,30 @@ export function squad(state?: State) {
     if (g) hit(g, gear.damage + (s.tuned ? 16 : 0));
     return g;
   }
+  const elias = { ...pathfinder, stay: false, stuck: 0 };
   const maya = { ...engineer, stay: false, stuck: 0 };
   function regroup(s: State, only?: typeof maya) {
-    const seated:Point[]=[]
-    for (const [i, a] of [leon, maya].entries()) {
-      if (i ? !s.maya : !s.ally) continue;
-      if(only&&only!==a){seated.push(a);continue}
+    const seated: Point[] = only
+      ? [leon, maya, elias].filter((a) => a !== only)
+      : [];
+    for (const [i, a] of [leon, maya, elias].entries()) {
+      if (![s.ally, s.maya, s.elias][i]) continue;
+      if (only && only !== a) continue;
       a.stay = false;
       a.stuck = 0;
       for (let j = 0; j < 16; j++) {
-        const angle = j * 0.4 + i * Math.PI;
+        const angle = j * 0.4 + i * Math.PI * 0.67;
         const p = at(
           s.p.x + 1.7 * Math.cos(angle),
           s.p.z + 1.7 * Math.sin(angle),
         );
-        if (seated.every(v=>distance(p,v)>.9)&&clear(p, 0.43, terrain(s)) && sight(s.p, p, terrain(s))) {
-          Object.assign(a, p);seated.push(p);
+        if (
+          seated.every((v) => distance(p, v) > 0.9) &&
+          clear(p, 0.43, terrain(s)) &&
+          sight(s.p, p, terrain(s))
+        ) {
+          Object.assign(a, p);
+          seated.push(p);
           break;
         }
       }
@@ -70,7 +79,7 @@ export function squad(state?: State) {
   }
   function command(s: State, order: "Follow" | "Wait" | "Regroup") {
     if (order === "Regroup") regroup(s);
-    else leon.stay = maya.stay = order === "Wait";
+    else elias.stay = leon.stay = maya.stay = order === "Wait";
   }
   function follow(
     a: typeof maya,
@@ -80,10 +89,12 @@ export function squad(state?: State) {
     yaw: number,
   ) {
     if (a.stay) return;
+    const back = side === 0 ? 2.45 : 1,
+      offset = side === 0 ? 0.85 : side * 1.35;
     const d = distance(a, s.p),
       target = at(
-        s.p.x + side * 1.35 * Math.cos(yaw) + Math.sin(yaw),
-        s.p.z - side * 1.35 * Math.sin(yaw) + Math.cos(yaw),
+        s.p.x + offset * Math.cos(yaw) + back * Math.sin(yaw),
+        s.p.z - offset * Math.sin(yaw) + back * Math.cos(yaw),
       );
     const before = distance(a, target);
     if (before > 0.3) walk(a, target, dt * (d > 4 ? 8 : 4), terrain(s));
@@ -92,16 +103,20 @@ export function squad(state?: State) {
       if (a.stuck > 0.25)
         walk(
           a,
-          at(a.x + side * (s.p.z - a.z), a.z - side * (s.p.x - a.x)),
+          at(
+            a.x + (side || 1) * (s.p.z - a.z),
+            a.z - (side || 1) * (s.p.x - a.x),
+          ),
           dt * 2,
           terrain(s),
         );
-    } else a.stuck = Math.max(0,a.stuck-dt);
-    if (d > 18 || (a.stuck > 2 && d > 3)) regroup(s,a);
+    } else a.stuck = Math.max(0, a.stuck - dt);
+    if (d > 18 || (a.stuck > 2 && d > 3)) regroup(s, a);
   }
   if (state) regroup(state);
   function tick(s: State, dt: number, yaw: number) {
     if (!s.ally) return;
+    if (s.elias) follow(elias, 0, s, dt, yaw);
     if (s.maya) follow(maya, -1, s, dt, yaw);
     if (s.leonHP <= 0) {
       leon.down += dt;
@@ -141,9 +156,23 @@ export function squad(state?: State) {
       }
       g.timer -= dt;
       g.mode =
-        g.hp < 30 && range < 6 ? "retreat" : range > 8 ? "detect" : "engage";
+        g.hp < 30 && range < 6
+          ? "retreat"
+          : range > (s.region === 2 && i === 1 ? 4 : 8)
+            ? "detect"
+            : "engage";
       if (g.mode !== "engage")
-        walk(g, target, dt * (g.mode === "retreat" ? -1 : 1.55), terrain(s));
+        walk(
+          g,
+          target,
+          dt *
+            (g.mode === "retreat"
+              ? -1
+              : s.region === 2 && i === 1
+                ? 2.45
+                : 1.55),
+          terrain(s),
+        );
       if (range < 10 && g.timer <= 0) {
         if (target === leon) s.leonHP = Math.max(0, s.leonHP - 10);
         else s.hp -= 8;
@@ -152,5 +181,5 @@ export function squad(state?: State) {
       }
     }
   }
-  return { guards, maya, command, leon, tick, fire, live };
+  return { guards, maya, elias, command, leon, tick, fire, live };
 }
