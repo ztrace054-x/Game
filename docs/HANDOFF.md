@@ -11,3 +11,4 @@ Workspace ~/Documents/Game. Branch main tracks https://github.com/ztrace054-x/Ga
 5. Push tested code to main. Check gh run list, gh run view and open the public page. Keep this file aligned with the last verified build.
 
 Implemented in this release are the real-time intro, third-person district, six linked missions, Leon, rechargeable Arc, Wardens, shelter, territory income, menus, radar, settings, procedural audio and local checkpoints. The remaining four acts are story and region definitions. See STORY_BIBLE.md for proposed choices and ARCHITECTURE.md for state boundaries.
+0.2 checkpoint A from 57396e4. Schema v2, region collisions, travel and Act II rules pass tsc and 10 unit tests. Next wire the scenes, controls and actors. Not yet deployed.

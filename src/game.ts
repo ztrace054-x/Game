@@ -1,5 +1,5 @@
 import {
-  at,
+  at,bay,council,engineer,ledger,crates,
   clear,
   distance,
   meet,
@@ -55,9 +55,16 @@ export const missions = [
     "Clear the Wardens and claim the relay",
     "Leon • That outage order came from Blackstone. Signed before the collapse.",
   ],
+ ["Beyond Ironhaven","M  •  Take the freight line","Leon • The order carries a Kiln Nine stamp."],
+ ["Echoes of Industry","Read the shift ledger","Leon • They listed my brother as gone. I saw him board that shift."],
+ ["The Engineer","Find Maya inside the west shed","Maya • I built their heat grid. Now I build for the people they cut off."],
+ ["Brothers in Purpose","Gather both allies by the whistle","Leon • We open the floor to every shift. Nobody gets locked out again."],
+ ["Rebuilding Tomorrow","Salvage both crates, then build in Bay 9","Maya • Bench online. I can tune your Arc here."],
+ ["Blackstone Rising","Clear the collectors and claim Kiln Nine","Maya • The Registry diverted power upriver. Follow the line to Ashwood."],
 ];
+const expansion=()=>({region:0,maya:false,broken:[] as number[],metal:0,bench:null as Point|null,tuned:false,kiln:false,guardHP:[100,100,100]})
 export const fresh = () => ({
-  version: 1,
+  version: 2,...expansion(),
   p: at(0, 29),
   hp: 100,
   money: 0,
@@ -76,6 +83,8 @@ export const fresh = () => ({
 });
 export type State = ReturnType<typeof fresh>;
 export function goal(s: State) {
+if(s.stage>=6&&!s.region)return relay
+ if(s.stage===10)return crates.filter((_,i)=>!s.broken.includes(i)).sort((a,b)=>distance(s.p,a)-distance(s.p,b))[0]??bay
   return [
     at(0, 18),
     meet,
@@ -84,7 +93,7 @@ export function goal(s: State) {
       .sort((a, b) => distance(a, s.p) - distance(b, s.p))[0],
     shop,
     home,
-    relay,
+    relay,relay,ledger,engineer,council,bay,relay,
   ][s.stage] as Point | undefined;
 }
 export function placeable(b: Point) {
@@ -109,6 +118,7 @@ export function advance(
     !Number.isInteger(stage)
   )
     return false;
+if(stage===6||stage>6&&!s.region)return false
   const target = stage === 2 ? supplies[index] : goal(s);
   if (!target || distance(s.p, target) > 3) return false;
   switch (stage) {
@@ -136,7 +146,17 @@ export function advance(
       if (remaining !== 0) return false;
       s.owned = true;
       s.money += 80;
-      s.bond++;
+      s.bond++;s.guardHP=[100,100,100];break
+ case 8:if(s.maya)return false;s.maya=true;break
+ case 9:if(!s.maya||index!==2)return false;break
+ case 10: {
+ const i=crates.indexOf(target)
+ if(i>=0){s.broken.push(i);s.metal+=2;return true}
+ if(!b||!validBench(s,b)||distance(s.p,b)<1.9)return false
+ s.bench=b;s.metal-=4;break
+ }
+ case 11:if(remaining!==0||!s.bench)return false
+ s.kiln=true;s.money+=120;break
   }
   s.stage++;
   return true;
@@ -144,17 +164,26 @@ export function advance(
 export function decode(raw: string | null): State | null {
   try {
     const s: State = JSON.parse(raw || "null");
+ if(s.version===1&&s.stage<=6)Object.assign(s,expansion(),{version:2})
     const int = (n: number, max: number) =>
       Number.isSafeInteger(n) && n >= 0 && n <= max;
     const point = (p: Point) => Number.isFinite(p.x) && Number.isFinite(p.z);
     if (
-      s.version !== 1 ||
-      !int(s.stage, 6) ||
+      s.version !== 2 ||
+ !int(s.region,1)||s.region===1&&s.stage<7||
+ s.maya!==(s.stage>=9)||s.kiln!==(s.stage===12)||
+ !Array.isArray(s.guardHP)||s.guardHP.length!==3||!s.guardHP.every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
+ typeof s.tuned!=='boolean'||s.tuned&&!s.bench||
+ !Array.isArray(s.broken)||!s.broken.every(n=>int(n,1))||new Set(s.broken).size!==s.broken.length||
+ s.stage<10&&s.broken.length!==0||s.stage>=11&&s.broken.length!==2||
+ s.metal!==(s.stage>=11?0:s.broken.length*2)||
+ (s.stage>=11?!(s.bench&&point(s.bench)&&benchSpace(s,s.bench)):s.bench!==null)||
+      !int(s.stage, 12) ||
       !int(s.money, 1e9) ||
       (s.stage === 3 && s.money < gear.price) ||
       !int(s.ammo, 8) ||
       !int(s.bond, 1) ||
-      s.bond !== +(s.stage === 6) ||
+      s.bond !== +(s.stage >= 6) ||
       !Number.isFinite(s.time) ||
       s.time < 0 ||
       ![s.hp, s.leonHP].every(
@@ -162,12 +191,12 @@ export function decode(raw: string | null): State | null {
       ) ||
       !s.hp ||
       !point(s.p) ||
-      !clear(s.p, 0.42, s.base) ||
+      !clear(s.p, 0.42, terrain(s)) ||
       s.arc !== s.stage >= 4 ||
       typeof s.equipped !== "boolean" ||
       (s.equipped && !s.arc) ||
       s.ally !== s.stage >= 2 ||
-      s.owned !== (s.stage === 6) ||
+      s.owned !== (s.stage >= 6) ||
       (s.stage >= 5 ? !(point(s.base!) && placeable(s.base!)) : s.base !== null)
     )
       return null;
@@ -188,4 +217,18 @@ export function decode(raw: string | null): State | null {
   } catch {
     return null;
   }
+}
+
+export const terrain=(s:State)=>s.region?s:s.base
+export const encounter=(s:State)=>s.stage===5||s.stage===11&&s.region===1
+function benchSpace(s:State,p:Point){return distance(bay,p)<=4&&clear(p,1.1,{broken:s.broken,bench:null})}
+export function validBench(s:State,p:Point){return !!s.region&&s.maya&&s.metal>=4&&!s.bench&&benchSpace(s,p)}
+export function tune(s:State){
+ if(!s.region||!s.bench||distance(s.p,s.bench)>3||s.tuned||!transact(s,40))return false
+ s.tuned=true;return true
+}
+export function travel(s:State,to:number){
+ if(!s.owned||s.stage<6||![0,1].includes(to)||s.region===to)return false
+ if(s.stage===6)s.stage++
+ s.region=to;s.p=at(0,to?29:-43);return true
 }

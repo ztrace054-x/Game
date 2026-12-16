@@ -63,15 +63,18 @@ const supports = [-8, 8].flatMap((x) =>
   [-53, 39].map((z) => ({ x, z, w: 1, d: 2, h: 7 })),
 );
 const solids = [...barriers, ...supports];
-export function clear(p: Point, r = 0.42, extra?: Point | null, y = 0) {
+export function clear(p: Point, r = 0.42, extra?: Terrain, y = 0) {
+const yard=extra&&'broken' in extra?extra:null
+ const obstacle=extra&&'broken' in extra?extra.bench:extra
+ if(yard&&crates.some((c,i)=>!yard.broken.includes(i)&&Math.abs(c.x-p.x)<.6+r&&Math.abs(c.z-p.z)<.6+r))return false
   return (
     Math.abs(p.x) < 33 - r &&
     p.z < 39 - r &&
     p.z > -57 + r &&
-    (!extra ||
-      Math.abs(p.x - extra.x) > 1 + r ||
-      Math.abs(p.z - extra.z) > 1 + r) &&
-    !solids.some(
+    (!obstacle ||
+      Math.abs(p.x - obstacle.x) > 1 + r ||
+      Math.abs(p.z - obstacle.z) > 1 + r) &&
+    !(yard?factories:solids).some(
       (b) =>
         y < b.h &&
         Math.abs(p.x - b.x) < b.w / 2 + r &&
@@ -79,11 +82,11 @@ export function clear(p: Point, r = 0.42, extra?: Point | null, y = 0) {
     )
   );
 }
-export function move(p: Point, dx: number, dz: number, extra?: Point | null) {
+export function move(p: Point, dx: number, dz: number, extra?: Terrain) {
   if (clear(at(p.x + dx, p.z), 0.42, extra)) p.x += dx;
   if (clear(at(p.x, p.z + dz), 0.42, extra)) p.z += dz;
 }
-export function sight(a: Point, b: Point, extra?: Point | null) {
+export function sight(a: Point, b: Point, extra?: Terrain) {
   const n = distance(a, b) * 4;
   for (let i = 1; i < n; i++)
     if (
@@ -96,3 +99,12 @@ export function sight(a: Point, b: Point, extra?: Point | null) {
       return false;
   return true;
 }
+
+export const engineer=at(-7,10), ledger=at(0,19), council=at(0,1), bay=at(0,-14)
+export const crates=[at(-5,-6),at(5,-6)]
+export const factories=[[-17,23,14,19,12],[18,17,15,28,16],[-20,-9,16,21,10],[21,-14,12,20,7],[-19,-42,17,25,18],[18,-44,16,22,12],
+ [-11,9,1,9,5],[-7,5,8,1,5],[-7,13,8,1,5],
+ [-7,-15,1,10,5],[7,-15,1,10,5],[0,-20,14,1,5],
+ ...[-1,1].flatMap(i=>[[8*i,25,1,1,7],[8*i,-30,1,1,7],[9*i,-4,3,5,3]])].map(([x,z,w,d,h])=>({x,z,w,d,h}))
+export type Yard={bench:Point|null,broken:number[]}
+export type Terrain=Point|Yard|null
