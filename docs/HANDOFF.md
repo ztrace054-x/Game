@@ -10,3 +10,4 @@ Read AGENTS.md. Node 24 or 26. Run npm ci and npm run dev. Validate with npm tes
 - Push validated changes to main. Verify gh run list and gh run view, then open the public game and check the published bundle against dist.
 
 [Live release](https://ztrace054-x.github.io/Game/) verified via [successful Pages run](https://github.com/ztrace054-x/Game/actions/runs/49773783157), matching bundle and browser return from Blackstone to Ironhaven. No owner action required.
+0.3 A from a59ae90. Baseline 11 tests/build passed. Batched actor streams, independent follower recovery and Low preset built. Blackstone Low 800×540 Chromium SwiftShader, 12 frames after 4 warm-ups, 157 to 44 calls and 6.0 to 7.9 FPS. Hardware untested. Next integrate Ashwood, then measure repeated transfers.

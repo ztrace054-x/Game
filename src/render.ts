@@ -1,3 +1,4 @@
+import {options} from "./audio";
 import * as T from "three";
 import { district } from "./city";
 import { at, clear, relay, supplies, type Point } from "./world";
@@ -92,12 +93,45 @@ export function human(color: string) {
                   : action * 0.85) +
                 Math.sin(t) * [1, -1, -1, 1][i] * speed * 0.64),
       );
-      root.scale.y = 1 + Math.abs(Math.sin(t)) * speed * 0.025;
+      root.scale.y = 1 + Math.abs(Math.sin(t)) * speed * 0.025 + .004*Math.sin(performance.now()*.0028)*(1-speed);
     },
   };
 }
+// Keep the pose hierarchy off-scene. Two instance streams draw every visible actor.
+function actorBatches(scene:T.Scene, actors:ReturnType<typeof human>[]){
+ const material=new T.MeshStandardMaterial()
+ const streams=[cube,round].map(g=>{
+  const batch=new T.InstancedMesh(g,material,actors.length*64)
+  batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  batch.frustumCulled=false;batch.castShadow=true
+  scene.add(batch)
+  return batch
+ })
+ const rigs=actors.map(({root})=>{
+ const parts:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]=[]
+ root.traverse(o=>{if(o instanceof T.Mesh)parts.push(o)})
+ return {root,parts}
+ })
+ return (eye:T.Vector3,range:number)=>{
+ for(const b of streams)b.count=0
+ for(const {root,parts} of rigs){
+ if(!root.visible||root.position.distanceToSquared(eye)>range*range)continue
+ root.updateMatrixWorld(true)
+ for(const part of parts){
+ if(!part.visible)continue
+ const batch=streams[part.geometry===cube?0:1]
+ batch.setColorAt(batch.count,part.material.color)
+ batch.setMatrixAt(batch.count++,part.matrixWorld)
+ }
+ }
+ for(const b of streams){
+ b.instanceMatrix.needsUpdate=true
+ if(b.instanceColor)b.instanceColor.needsUpdate=true
+ }
+ }
+}
 export function createView() {
-  const renderer = new T.WebGLRenderer({ antialias: true }),
+  const renderer = new T.WebGLRenderer({ antialias: options.quality>0 }),
     scene = new T.Scene(),
     camera = new T.PerspectiveCamera(58, 1, 0.065, 260);
   document.body.prepend(renderer.domElement);
@@ -175,8 +209,9 @@ export function createView() {
   const hero = human("#2a454e"),
     leon = human("#b2622e"),
     guards = Array.from({ length: 3 }, () => human("#b72929"));
-  for (const a of [hero, leon, maya, ...residents, ...guards])
-    scene.add(a.root);
+  const drawActors=actorBatches(scene,[hero,leon,maya,...residents,...guards])
+  const stats=new URLSearchParams(location.search).has("stats")
+
   const beacon = new T.Mesh(
     new T.OctahedronGeometry(0.34),
     new T.MeshBasicMaterial({
@@ -215,7 +250,7 @@ export function createView() {
     warm.visible = cool.visible = q > 0;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio([0.72, 1, Math.min(1.6, devicePixelRatio)][q]);
+    renderer.setPixelRatio([0.64, 1, Math.min(1.6, devicePixelRatio)][q]);
     renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = q > 0;
     const size = q === 2 ? 2048 : 1024;
@@ -262,7 +297,10 @@ export function createView() {
     sun.position.set(p.x + 18, 38, p.z - 42);
     put(sun.target, p);
     world.update(camera.position, [80, 135, 190][quality]);
+    drawActors(camera.position,quality?95:52)
     renderer.render(scene, camera);
+    if(stats) renderer.domElement.dataset.stats=JSON.stringify({...renderer.info.memory,calls:renderer.info.render.calls,programs:renderer.info.programs?.length})
+
   }
   return {
     renderer,

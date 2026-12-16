@@ -48,9 +48,11 @@ export function squad(state?: State) {
     return g;
   }
   const maya = { ...engineer, stay: false, stuck: 0 };
-  function regroup(s: State) {
+  function regroup(s: State, only?: typeof maya) {
+    const seated:Point[]=[]
     for (const [i, a] of [leon, maya].entries()) {
       if (i ? !s.maya : !s.ally) continue;
+      if(only&&only!==a){seated.push(a);continue}
       a.stay = false;
       a.stuck = 0;
       for (let j = 0; j < 16; j++) {
@@ -59,8 +61,8 @@ export function squad(state?: State) {
           s.p.x + 1.7 * Math.cos(angle),
           s.p.z + 1.7 * Math.sin(angle),
         );
-        if (clear(p, 0.43, terrain(s)) && sight(s.p, p, terrain(s))) {
-          Object.assign(a, p);
+        if (seated.every(v=>distance(p,v)>.9)&&clear(p, 0.43, terrain(s)) && sight(s.p, p, terrain(s))) {
+          Object.assign(a, p);seated.push(p);
           break;
         }
       }
@@ -94,8 +96,8 @@ export function squad(state?: State) {
           dt * 2,
           terrain(s),
         );
-    } else if (d < 4) a.stuck = 0;
-    if (d > 18 || (a.stuck > 2 && d > 3)) regroup(s);
+    } else a.stuck = Math.max(0,a.stuck-dt);
+    if (d > 18 || (a.stuck > 2 && d > 3)) regroup(s,a);
   }
   if (state) regroup(state);
   function tick(s: State, dt: number, yaw: number) {
