@@ -48,7 +48,7 @@ test("Market Ward campaign and continue", async ({ page }) => {
   };
   const stage = async (n: number) => {
     await frames(2);
-    expect(
+    console.log(n,await page.locator("#task").textContent());expect(
       await page.evaluate(() => JSON.parse(localStorage.dominion).stage),
     ).toBe(n);
   };
@@ -112,6 +112,27 @@ test("Market Ward campaign and continue", async ({ page }) => {
   await click("Continue");
   await frames(2);
   await expect(page.locator("#task")).toContainText("Allied");
+  await page.evaluate(()=>{(window as any).fast=true})
+  await press('m');await click('Travel to Blackstone');await frames(3)
+  await expect(page.locator('#film')).toContainText('Blackstone')
+  await press('Enter');await stage(7)
+  await walk('w',26);await press('e');await stage(8)
+  await walk('w',23);await walk('a',17);await press('e');await click('Recruit Maya');await stage(9)
+  await press('c');await click('Wait');await frames(2);await expect(page.locator('#status')).toContainText('Maya　Hold')
+  await press('g');await walk('d',17);await walk('w',23);await press('e');await stage(10)
+  await walk('w',18);await walk('a',10);await press('e');await walk('d',20);await press('e')
+  await walk('a',10);await walk('w',20);await press('e');await press('q');await press('e');await press('e');await stage(11)
+  await press('e');await click('Tune Arc　40 ₡')
+  await walk('d',5);await walk('w',38);await walk('a',5)
+  await page.mouse.down();await frames(120);await page.mouse.up()
+  await walk('w',36);await press('e');await stage(12)
+  await press('p');await click('Save & Exit');await page.reload();await click('Continue');await frames(2)
+  await expect(page.locator('#task')).toContainText('Kiln Nine / Allied')
+  await page.evaluate(()=>{(window as any).fast=true})
+  for(const name of ['Return to Ironhaven','Travel to Blackstone','Return to Ironhaven']){
+   await press('m');await click(name);await frames(2)
+  }
+  expect(await page.evaluate(()=>JSON.parse(localStorage.dominion))).toMatchObject({region:0,maya:true,kiln:true,metal:0,stage:12,tuned:true,bench:{x:expect.any(Number)}})
   expect(errors).toEqual([]);
 });
 test("real-time rendering and input without frame overrides", async ({

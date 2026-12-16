@@ -1,11 +1,12 @@
 import * as T from "three";
-import { blocks, barriers } from "./world";
+import { blocks, barriers, factories } from "./world";
+import {masonry} from "./masonry"
 const cube = new T.BoxGeometry(),
   rock = new T.DodecahedronGeometry(0.6),
   tube = new T.CylinderGeometry(0.5, 0.5, 1, 10);
 const lit = new T.MeshStandardMaterial({ roughness: 0.83 }),
   glow = new T.MeshBasicMaterial();
-export function city(scene: T.Scene) {
+export function city(scene: T.Group, industrial=false) {
   let seed = 41;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const batches = new Map<
@@ -96,6 +97,76 @@ export function city(scene: T.Scene) {
   ground.position.y = -0.03;
   ground.receiveShadow = true;
   scene.add(ground);
+const brick=masonry()
+if(industrial){
+ const rust='#a24c2c', steel='#34434a',paint='#d99431'
+ for(const {x,z,w,d,h} of factories){
+ const hall=h>6&&w>5
+ add(x,h/2,z,w,h,d,hall?(x<0?'#aa6651':'#897969'):w===3?rust:steel,cube,hall?brick:lit)
+ if(!hall)continue
+ const face=x-Math.sign(x)*w/2
+ slab(x,h,z,w+.8,.38,d+.8,dark)
+ for(let j=-d/2+1;j<d/2;j+=3){
+ slab(face,h/2,z+j,.48,h,.22,steel)
+ for(let y=4;y<h-1;y+=3){
+ slab(face,y,z+j+1.35,.16,2.25,2.35,dark)
+ for(const a of [-.51,.51])add(face-Math.sign(x)*.1,y,z+j+1.35+a,.09,1.85,.92,rand()<.22?'#ffb04d':'#526f77',cube,glow)
+ }
+ }
+ for(let i=-w/2+1;i<w/2;i+=2){
+ slab(x+i,h*.58,z+d/2,.17,h*.84,.25,steel)
+ for(let y=4;y<h-1;y+=3)slab(x+i+.95,y,z+d/2,1.62,1.93,.14,'#4e6064')
+ }
+ for(let j=0;j<14;j++)slab(face-Math.sign(x)*.2,.13+j*.22,z,.18,.19,4.4,j%3===0?iron:steel)
+ for(let j=-4;j<=4;j+=4)slab(x+j,h+.72,z,2.8,1.4,d*.83,iron)
+ }
+ // Open-sided dispatch room and roofed fabrication bay
+ slab(-7,5,9,9,.3,9,steel);slab(0,5,-15,15,.35,11,steel)
+ for(let x=-6;x<=6;x+=3){
+ slab(x,4.7,-15,.16,.46,10,iron)
+ add(x,4.42,-14,.15,.09,3,'#b4fffa',cube,glow)
+ }
+ sign('09   /   FABRICATION',0,4.64,-9.42,0,8)
+ sign('M. REED  •  REPAIRS',-6.8,3.2,5.55,0,6)
+ sign('KILN   09',-15,8.8,33,0,8)
+ sign('SHIFT  3   /   CLOSED',-6.9,2.1,13.55,0,6)
+ for(const z of [25,-30]){
+ slab(0,7,z,32,.45,1.8,steel)
+ for(const y of [7.55,8.25])slab(0,y,z,34,.55,.56,rust)
+ for(let i=-14;i<=14;i+=2)slab(i,7.8,z,.15,2,1.7,iron)
+ for(const x of [-7.4,7.4])add(x,6.2,z+.4,.7,.21,.4,gold,cube,glow)
+ }
+ sign('BLACKSTONE',0,7.1,26,0,10)
+ sign('REGISTRY   /   09',0,7,-29,0,10)
+ for(const x of [-13,-9,13,18,24,-24]){
+ const h=26+rand()*21
+ add(x,h/2,-58,3,h,3,rust,tube)
+ for(let j=2;j<h;j+=4)add(x,j,-58,3.2,.36,3.2,steel,tube)
+ for(let j=1;j<=3;j++)add(x,h-j*2,-58,3.07,1,3.07,cream,tube)
+ add(x,h,-58,3.35,.65,3.35,dark,tube)
+ }
+ for(const x of [-6.5,6.5]){
+ for(let z=-57;z<41;z+=.84)slab(x,.018,z,2.34,.08,.23,'#634537')
+ for(const off of [-.78,.78])slab(x+off,.08,-9,.095,.115,100,'#96908a')
+ for(let z=-57;z<40;z+=3)slab(x*.65,.006,z,.12,.015,2,paint)
+ }
+ for(const s of [-1,1]){
+ for(let j=0;j<3;j++){
+ const x=s*(9.6+j*4.3)
+ add(x,4,-26,4,8,4,'#757c79',tube)
+ for(const y of [.4,4,7.7])add(x,y,-26,4.15,.19,4.15,rust,tube)
+ }
+ for(let i=0;i<20;i++)slab(s*9+i*.15-1.45,1.55,-1.45,.08,2.8,.16,paint)
+ for(let j=0;j<22;j++){
+ slab(s*30,1.1,36-j*4,.14,2.2,.14,iron)
+ for(const y of [.6,1.8])slab(s*30,y,34-j*4,.09,.12,4,iron)
+ }
+ }
+ slab(0,.6,19,1.3,1.2,.3,steel);sign('ROLL   /   03',0,1,19.17,0,1.25)
+ slab(0,.04,1,3,.04,3,paint)
+ sign('FREIGHT   /   SOUTH',0,4,38,Math.PI,8)
+}else{
+
   for (const s of [-1, 1]) {
     for (let z = -65; z < 46; z += 4) {
       slab(s * 0.13, 0, z, 0.08, 0.012, 3.91, "#dea04c");
@@ -122,7 +193,7 @@ export function city(scene: T.Scene) {
       "#885941",
       "#938d79",
     ][style];
-    slab(x, h / 2, z, w, h, d, wall);
+    add(x,h/2,z,w,h,d,wall,cube,brick);
     slab(x, h, z, 12.3, 0.42, 10.2, iron);
     slab(x, h + 0.9, z, 5, 1.7, 4, iron);
     add(x, h + 2, z, 2, 2, 2, dark, tube);
@@ -238,6 +309,28 @@ export function city(scene: T.Scene) {
         dark,
       );
   }
+ for(const s of [-1,1]){
+ for(const z of [31,11,1,-17,-38]){
+ const x=9.8*s
+ for(let j=-3;j<=3;j++)slab(x,3.12,z+j,1.45,.19,.96,j%2?'#dfc9a9':s===1?'#b54128':'#1a6564')
+ for(const j of [-3,3]){
+ add(x,.48,z+j,.65,.88,.65,iron,tube)
+ add(x,1.1,z+j,.94,1.1,.94,'#616d31',rock)
+ }
+ }
+ for(const z of [21,-25]){
+ slab(9.5*s,.51,z,.72,.16,3.3,'#915531')
+ slab(9.84*s,.87,z,.12,.65,3.3,'#915531')
+ for(const a of [-1,1])slab(9.5*s,.27,z+a,.45,.54,.12,dark)
+ }
+ }
+ for(const x of [-16,16]){
+ add(x,19,1,4,5,4,'#733c2c',tube)
+ for(let y=17;y<=21;y++)add(x,y,1,4.15,.12,4.15,iron,tube)
+ }
+ sign('09  /  SHELTER',-8.6,2.64,-17,Math.PI/2,3.4,'#a8ffdf')
+ sign('CELL  EXCHANGE',8.6,2.64,1,-Math.PI/2,3.4)
+}
   for (let i = 0; i < 950; i++)
     add(
       rand() * 19 - 9.5,
@@ -258,7 +351,7 @@ export function city(scene: T.Scene) {
       mesh.setMatrixAt(i, mat);
       mesh.setColorAt(i, c);
     });
-    mesh.castShadow = m === lit;
+    mesh.castShadow = m === lit || m===brick;
     mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     chunks.push(mesh);
@@ -268,4 +361,23 @@ export function city(scene: T.Scene) {
     for (const chunk of chunks)
       chunk.visible = chunk.boundingSphere!.distanceToPoint(eye) < range;
   };
+}
+
+export function district(scene:T.Scene){
+ let active=-1,group=new T.Group(),activate:ReturnType<typeof city>
+ function load(id:number){
+ if(active===id)return
+ scene.remove(group)
+ const mats=new Set<T.MeshStandardMaterial>()
+ group.traverse(obj=>{
+ if(!(obj instanceof T.Mesh))return
+ if(obj instanceof T.InstancedMesh)obj.dispose()
+ else obj.geometry.dispose()
+ if(obj.material!==lit&&obj.material!==glow)mats.add(obj.material)
+ })
+ mats.forEach(m=>{m.map?.dispose();m.dispose()})
+ group=new T.Group();activate=city(group,id===1);active=id;scene.add(group)
+ }
+ load(0)
+ return {load,update:(p:T.Vector3,r:number)=>activate(p,r)}
 }

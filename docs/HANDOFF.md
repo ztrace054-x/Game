@@ -12,3 +12,5 @@ Workspace ~/Documents/Game. Branch main tracks https://github.com/ztrace054-x/Ga
 
 Implemented in this release are the real-time intro, third-person district, six linked missions, Leon, rechargeable Arc, Wardens, shelter, territory income, menus, radar, settings, procedural audio and local checkpoints. The remaining four acts are story and region definitions. See STORY_BIBLE.md for proposed choices and ARCHITECTURE.md for state boundaries.
 0.2 checkpoint A from 57396e4. Schema v2, region collisions, travel and Act II rules pass tsc and 10 unit tests. Next wire the scenes, controls and actors. Not yet deployed.
+
+0.2 integration on c427ada. Two rendered districts, Maya, commands, travel, salvage, bench tuning and second capture passed the accelerated Chromium campaign (12 missions, reload and repeated transfers). Next correct rail/shed overlap, inspect workshop, run final suite and publish.
